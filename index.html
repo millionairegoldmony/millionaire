@@ -2625,35 +2625,7 @@ button {
 }
 
 
-/* === Share Button Hover Tooltip === */
-#top-share-page-btn {
-  position: relative;
-}
-#top-share-page-btn::after {
-  content: attr(data-hover-tip);
-  position: absolute;
-  top: calc(100% + 9px);
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(24, 18, 6, 0.96), rgba(44, 32, 9, 0.96));
-  border: 1px solid rgba(252, 246, 186, 0.65);
-  color: #FCF6BA;
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 60;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-#top-share-page-btn:hover::after,
-#top-share-page-btn:focus-visible::after {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
+
 
 /* === Inline VIP Badge & Enhanced Royal Gold Theme === */
 
@@ -4069,31 +4041,8 @@ html { scroll-behavior: smooth; }
   position: relative !important;
   overflow: visible !important;
 }
-#top-share-page-btn::after {
-  content: attr(data-hover-tip) !important;
-  position: absolute !important;
-  top: calc(100% + 10px) !important;
-  left: 50% !important;
-  transform: translateX(-50%) translateY(4px) !important;
-  padding: 7px 14px !important;
-  border-radius: 999px !important;
-  background: linear-gradient(135deg, rgba(6, 22, 42, 0.98), rgba(20, 14, 4, 0.98)) !important;
-  border: 1.5px solid rgba(250, 204, 21, 0.78) !important;
-  color: #F7E7B4 !important;
-  font-size: 12px !important;
-  font-weight: 900 !important;
-  white-space: nowrap !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  z-index: 90 !important;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 16px rgba(250, 204, 21, 0.28) !important;
-  transition: opacity 0.18s ease, transform 0.18s ease !important;
-}
-#top-share-page-btn:hover::after,
-#top-share-page-btn:focus-visible::after {
-  opacity: 1 !important;
-  transform: translateX(-50%) translateY(0) !important;
-}
+
+
 </style>
 
 
@@ -7565,6 +7514,7 @@ window.generateRandomMillionaireId = function (existingSet) {
                 }
 
                 window.open(targetUrl, '_blank');
+                if (typeof window.recordCloudSiteShare === 'function') window.recordCloudSiteShare(platform && platform.name ? platform.name : 'facebook');
 
                 syncShareDayBucket();
                 const rewardsToday = Number(pageShareAttemptsState.rewardsToday) || 0;
@@ -10166,7 +10116,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     'حسابك': 'Your Account',
     'سيادة المليونير': 'Millionaire Winner',
     'اشترك الآن': 'Subscribe Now',
-    'مشاركة': 'Share',
+    'شارك واربح عملة مليونير مجانا': 'Share & Win a Free Millionaire Coin',
     'متجر الباقات': 'Packages Store',
     'الباقات': 'Packages'
   };
@@ -15935,6 +15885,626 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     }
   });
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
+</script>
+
+
+
+<script id="millionaire-v82-server-players-sync-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+  var ADM_TOK_KEY = 'millionaire_adm_srv_tok_v1';
+
+  function isEn() { return document.documentElement.lang === 'en'; }
+
+  function rpcFetch(fnName, payload) {
+    return fetch(SB_URL + '/rest/v1/rpc/' + fnName, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SB_KEY
+      },
+      body: JSON.stringify(payload || {})
+    }).then(function (r) {
+      if (!r.ok) return { error: 'HTTP_' + r.status };
+      return r.json().then(function (data) { return { data: data }; });
+    }).catch(function () {
+      return { error: 'NETWORK' };
+    });
+  }
+
+  function safeJson(key) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+
+  function syncPlayerAccountToServer() {
+    var u = safeJson('millionaire_user_v15');
+    if (!u || !u.id) return;
+    var blue = safeJson('millionaire_user_coins_v15');
+    var gold = safeJson('millionaire_gold_coins_v1');
+    var cur = '';
+    try { cur = localStorage.getItem('millionaire_currency_v1') || 'EGP'; } catch (e) { cur = 'EGP'; }
+
+    var blueBal = (blue && typeof blue.totalCoins === 'number') ? blue.totalCoins : 0;
+    var goldBal = (gold && typeof gold.totalCoins === 'number') ? gold.totalCoins : 0;
+
+    rpcFetch('upsert_player_directory', {
+      p_public_id: String(u.id || ''),
+      p_full_name: String(u.name || u.fullName || ''),
+      p_contact: String(u.phone || u.email || u.contact || ''),
+      p_country: String(u.country || ''),
+      p_currency_code: String(cur || 'EGP'),
+      p_blue_coins: Math.max(0, Math.floor(blueBal)),
+      p_gold_coins: Math.max(0, Math.floor(goldBal)),
+      p_registered_at: String(u.createdAt || u.registeredAt || '')
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function fmtDate(val) {
+    if (!val) return '-';
+    try {
+      var d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      return d.toLocaleString(isEn() ? 'en-US' : 'ar-EG', {
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      });
+    } catch (e) {
+      return String(val);
+    }
+  }
+
+  window.refreshAdminServerPlayers = async function () {
+    var listEl = document.getElementById('adm-visitors-list');
+    var panel = document.getElementById('adm-visitors-details-panel');
+    var countEl = document.getElementById('adm-real-visitors-count');
+    if (!listEl) return;
+
+    var tok = '';
+    try { tok = sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (e) {}
+    if (!tok) return;
+
+    // Make sure the list panel inside the Players section is visible when opened
+    if (panel) panel.classList.remove('hidden');
+
+    var res = await rpcFetch('admin_list_players_by_token', { p_token: tok });
+    if (res.error || !res.data || !res.data.ok) {
+      return;
+    }
+
+    var srvPlayers = Array.isArray(res.data.players) ? res.data.players : [];
+    var byId = {};
+    srvPlayers.forEach(function (p) {
+      if (p && p.public_id) byId[String(p.public_id)] = p;
+    });
+
+    // Also include any local browser accounts not yet on the server
+    try {
+      if (typeof getMemberAccountsRegistry === 'function') {
+        var reg = getMemberAccountsRegistry();
+        if (reg && Array.isArray(reg.accounts)) {
+          reg.accounts.forEach(function (acc) {
+            var aid = String((acc && acc.id) || '');
+            if (aid && !byId[aid]) {
+              byId[aid] = {
+                public_id: aid,
+                full_name: acc.name || acc.fullName || '',
+                contact: acc.phone || acc.email || acc.contact || '',
+                country: acc.country || '',
+                currency_code: acc.currency || 'EGP',
+                blue_coins: Number(acc.coins || acc.blueCoins || 0),
+                gold_coins: Number(acc.goldCoins || 0),
+                registered_at: acc.createdAt || '',
+                last_seen_at: acc.lastSeen || acc.createdAt || ''
+              };
+            }
+          });
+        }
+      }
+    } catch (e) {}
+
+    var all = Object.keys(byId).map(function (k) { return byId[k]; });
+    if (countEl) countEl.textContent = String(all.length);
+
+    if (all.length === 0) {
+      listEl.innerHTML = '<div style="padding:12px;border-radius:10px;border:1px dashed rgba(148,163,184,0.35);color:#cbd5e1;text-align:center;font-size:0.86rem;font-weight:700;">' +
+        (isEn()
+          ? 'No synced player accounts yet. Accounts registered before the server update sync automatically when each player opens the site.'
+          : 'لا توجد حسابات متزامنة على الخادم بعد. الحسابات المسجلة قبل التحديث ستُزامَن وتظهر تلقائياً بمجرد فتح اللاعب للموقع.') +
+        '</div>';
+      return;
+    }
+
+    var en = isEn();
+    var headerHtml =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
+        '<span style="font-size:0.82rem;font-weight:800;color:#6ee7b7;">' +
+          (en ? ('Synced Players on Server: ' + all.length) : ('إجمالي الحسابات المتزامنة من الخادم: ' + all.length)) +
+        '</span>' +
+        '<button type="button" onclick="window.refreshAdminServerPlayers()" style="padding:5px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0d2542;color:#e0f2fe;font-size:0.76rem;font-weight:800;cursor:pointer;">' +
+          (en ? 'Refresh' : 'تحديث من الخادم') +
+        '</button>' +
+      '</div>';
+
+    var rowsHtml = all.map(function (p) {
+      return (
+        '<div style="padding:11px 13px;border-radius:12px;border:1px solid rgba(56,189,248,0.28);background:#071326;display:flex;flex-direction:column;gap:5px;font-variant-numeric:tabular-nums;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<strong style="color:#f8fafc;font-size:0.9rem;">' + esc(p.full_name || (en ? 'Player' : 'لاعب')) + '</strong>' +
+            '<span dir="ltr" style="font-family:monospace;font-size:0.78rem;padding:2px 8px;border-radius:999px;background:#0f294a;border:1px solid #38bdf8;color:#bae6fd;">ID: ' + esc(p.public_id) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.78rem;color:#cbd5e1;">' +
+            (p.country ? '<span>' + (en ? 'Country: ' : 'الدولة: ') + esc(p.country) + '</span>' : '') +
+            (p.contact ? '<span dir="ltr">' + esc(p.contact) + '</span>' : '') +
+            '<span style="color:#7dd3fc;">' + (en ? 'Blue: ' : 'الأزرق: ') + esc(p.blue_coins || 0) + '</span>' +
+            '<span style="color:#fde68a;">' + (en ? 'Gold: ' : 'الذهبي: ') + esc(p.gold_coins || 0) + '</span>' +
+            '<span>' + (en ? 'Last seen: ' : 'آخر ظهور: ') + esc(fmtDate(p.last_seen_at || p.registered_at)) + '</span>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    listEl.innerHTML = headerHtml + rowsHtml;
+  };
+
+  // Sync current player's account on page load & periodically
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      syncPlayerAccountToServer();
+      setTimeout(syncPlayerAccountToServer, 4000);
+    });
+  } else {
+    syncPlayerAccountToServer();
+    setTimeout(syncPlayerAccountToServer, 4000);
+  }
+
+  // Whenever Admin panel becomes visible, pull live player accounts from Supabase
+  var admModal = document.getElementById('admin-panel-modal');
+  if (admModal) {
+    var obs = new MutationObserver(function () {
+      if (!admModal.classList.contains('hidden')) {
+        window.refreshAdminServerPlayers();
+      }
+    });
+    obs.observe(admModal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Also hook the Players accordion header click to refresh immediately
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#adm-sec-players .v78-acc-toggle') : null;
+    if (t) {
+      setTimeout(window.refreshAdminServerPlayers, 120);
+    }
+  });
+})();
+</script>
+
+
+
+<script id="millionaire-v83-cloud-requests-subs-shares-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+  var ADM_TOK_KEY = 'millionaire_adm_srv_tok_v1';
+
+  function isEn() { return document.documentElement.lang === 'en'; }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function safeJson(k) {
+    try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
+  }
+
+  function fmtDate(val) {
+    if (!val) return '-';
+    try {
+      var d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      return d.toLocaleString(isEn() ? 'en-US' : 'ar-EG', {
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      });
+    } catch (e) { return String(val); }
+  }
+
+  function rpcFetch(fnName, payload) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return Promise.resolve({ error: 'OFFLINE' });
+    }
+    return fetch(SB_URL + '/rest/v1/rpc/' + fnName, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SB_KEY
+      },
+      body: JSON.stringify(payload || {})
+    }).then(function (r) {
+      if (!r.ok) return { error: 'HTTP_' + r.status };
+      return r.json().then(function (data) { return { data: data }; });
+    }).catch(function () {
+      return { error: 'NETWORK' };
+    });
+  }
+
+  // --- 1. Cloud Site Share Counter ---
+  window.recordCloudSiteShare = function (platName) {
+    var u = safeJson('millionaire_user_v15');
+    rpcFetch('record_site_share', {
+      p_player_id: (u && u.id) ? String(u.id) : '',
+      p_platform: String(platName || 'facebook')
+    });
+  };
+
+  // --- 2. Cloud Charge Request Submission (Strict Internet Required) ---
+  window.submitCloudChargeRequest = async function (overridePayload) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'Internet connection is required to send your request.' : 'يجب وجود اتصال بالإنترنت لإرسال طلب الشحن للخادم.', 'error', 4000);
+      }
+      return { ok: false, error: 'OFFLINE' };
+    }
+    var u = safeJson('millionaire_user_v15') || {};
+    var cur = 'EGP';
+    try { cur = localStorage.getItem('millionaire_currency_v1') || 'EGP'; } catch (e) {}
+    var p = overridePayload || {};
+    var txInput = document.getElementById('charge-sender-number') || document.getElementById('sender-phone') || document.getElementById('charge-tx-ref');
+    var txVal = p.txRef || (txInput ? txInput.value : '') || '';
+    var payload = {
+      p_player_id: String(p.playerId || u.id || ''),
+      p_player_name: String(p.playerName || u.name || u.fullName || ''),
+      p_player_contact: String(p.playerContact || u.phone || u.email || u.contact || ''),
+      p_kind: (p.kind === 'gold') ? 'gold' : 'blue',
+      p_package_name: String(p.packageName || ''),
+      p_locked_currency: String(p.currency || cur || 'EGP'),
+      p_locked_price_amount: Number(p.priceAmount || 0),
+      p_locked_price_display: String(p.priceDisplay || ''),
+      p_tx_ref: String(txVal)
+    };
+    if (!payload.p_player_id) return { ok: false, error: 'NO_USER' };
+    var res = await rpcFetch('submit_charge_request', payload);
+    if (res.error) {
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'Could not reach server. Please check internet.' : 'تعذّر إرسال الطلب للخادم. تأكد من اتصال الإنترنت وحاول مجدداً.', 'error', 4000);
+      }
+      return { ok: false, error: res.error };
+    }
+    if (res.data && res.data.ok === false && res.data.error === 'MAX_PENDING_LIMIT') {
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'You already have 2 pending requests under review.' : 'لديك بالفعل طلبان قيد المراجعة. انتظر تنفيذ أحدهما أولاً.', 'info', 4500);
+      }
+      return res.data;
+    }
+    return res.data || { ok: false };
+  };
+
+  // Capture form submission on #points-store-form so every real purchase syncs to Supabase
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    if (!form || form.id !== 'points-store-form') return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'No internet connection. Request was not sent.' : 'لا يوجد اتصال بالإنترنت. لم يتم إرسال الطلب.', 'error', 4000);
+      }
+      return;
+    }
+    var kind = 'blue';
+    try {
+      var modeEl = form.getAttribute('data-pkg-kind') || (window.__activeStorePkgKind) || '';
+      if (String(modeEl).toLowerCase().indexOf('gold') !== -1) kind = 'gold';
+    } catch (e) {}
+    var pkgTitleEl = document.getElementById('store-selected-pkg-name') || document.getElementById('points-store-title');
+    var pkgPriceEl = document.getElementById('store-selected-pkg-price');
+    var rawPrice = pkgPriceEl ? pkgPriceEl.textContent.trim() : '';
+    var numPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, '')) || 0;
+    window.submitCloudChargeRequest({
+      kind: kind,
+      packageName: pkgTitleEl ? pkgTitleEl.textContent.trim() : '',
+      priceAmount: numPrice,
+      priceDisplay: rawPrice
+    });
+  }, true);
+
+  // --- 3. Admin Cloud Dashboard: Charge Requests + 30-Day Monitoring + Shares ---
+  function getOrCreateCloudContainer() {
+    var sec = document.getElementById('adm-sec-transfers');
+    if (!sec) return null;
+    var body = sec.querySelector(':scope > .v78-acc-body') || sec;
+    var box = document.getElementById('adm-cloud-requests-hub');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'adm-cloud-requests-hub';
+      box.style.cssText = 'margin-bottom:14px;display:flex;flex-direction:column;gap:12px;';
+      body.insertBefore(box, body.firstChild);
+    }
+    return box;
+  }
+
+  window.adminApproveCloudReq = async function (reqId) {
+    var tok = '';
+    try { tok = sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (e) {}
+    if (!tok || !reqId) return;
+    var res = await rpcFetch('admin_approve_charge_request_by_token', { p_token: tok, p_request_id: reqId });
+    if (res.data && res.data.ok) {
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'Request approved & 30-day package activated!' : 'تمت الموافقة وتفعيل اشتراك 30 يوماً بنجاح!', 'success', 3500);
+      }
+      window.refreshAdminCloudRequestsAndSubs();
+    } else if (typeof showTopAlert === 'function') {
+      showTopAlert(isEn() ? 'Action failed. Check internet & session.' : 'تعذّر تنفيذ الموافقة. تأكد من الإنترنت وجلسة الأدمن.', 'error', 3500);
+    }
+  };
+
+  window.adminRejectCloudReq = async function (reqId) {
+    var tok = '';
+    try { tok = sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (e) {}
+    if (!tok || !reqId) return;
+    var res = await rpcFetch('admin_reject_charge_request_by_token', { p_token: tok, p_request_id: reqId, p_note: '' });
+    if (res.data && res.data.ok) {
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'Request rejected.' : 'تم رفض الطلب.', 'info', 3000);
+      }
+      window.refreshAdminCloudRequestsAndSubs();
+    } else if (typeof showTopAlert === 'function') {
+      showTopAlert(isEn() ? 'Action failed. Check internet & session.' : 'تعذّر رفض الطلب. تأكد من الإنترنت.', 'error', 3500);
+    }
+  };
+
+  window.refreshAdminCloudRequestsAndSubs = async function () {
+    var tok = '';
+    try { tok = sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (e) {}
+    if (!tok) return;
+    var box = getOrCreateCloudContainer();
+    if (!box) return;
+
+    var en = isEn();
+    var res = await rpcFetch('admin_list_requests_and_subs_by_token', { p_token: tok });
+    if (res.error || !res.data || !res.data.ok) {
+      box.innerHTML = '<div style="padding:10px 12px;border-radius:10px;border:1px solid #f59e0b;background:#1f1606;color:#fde68a;font-size:0.82rem;font-weight:700;">' +
+        (en ? 'Run supabase-requests-and-subs.sql in Supabase once to activate live cloud requests, 30-day monitoring & share counter.' : 'شغّل ملف supabase-requests-and-subs.sql مرة واحدة في Supabase لتفعيل طلبات الشحن المباشرة ومراقبة الـ 30 يوم وعداد المشاركات.') +
+        '</div>';
+      return;
+    }
+
+    var d = res.data;
+    var reqs = Array.isArray(d.requests) ? d.requests : [];
+    var subs = Array.isArray(d.subscriptions) ? d.subscriptions : [];
+    var badgeEl = document.getElementById('adm-pending-transfers-badge');
+    if (badgeEl) badgeEl.textContent = String(d.pending_count || 0);
+
+    var statsBar =
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-variant-numeric:tabular-nums;">' +
+        '<div style="padding:10px;border-radius:12px;background:#071326;border:1px solid #f59e0b;text-align:center;">' +
+          '<div style="font-size:0.74rem;color:#fde68a;font-weight:700;">' + (en ? 'Pending Requests' : 'طلبات معلقة') + '</div>' +
+          '<div style="font-size:1.35rem;font-weight:900;color:#fff;">' + esc(d.pending_count || 0) + '</div>' +
+        '</div>' +
+        '<div style="padding:10px;border-radius:12px;background:#071326;border:1px solid #10b981;text-align:center;">' +
+          '<div style="font-size:0.74rem;color:#6ee7b7;font-weight:700;">' + (en ? 'Active 30-Day Subs' : 'اشتراكات نشطة (30 يوم)') + '</div>' +
+          '<div style="font-size:1.35rem;font-weight:900;color:#fff;">' + esc(d.active_subs_count || 0) + '</div>' +
+        '</div>' +
+        '<div style="padding:10px;border-radius:12px;background:#071326;border:1px solid #38bdf8;text-align:center;">' +
+          '<div style="font-size:0.74rem;color:#7dd3fc;font-weight:700;">' + (en ? 'Total / Today Shares' : 'مشاركات الموقع (الكل / اليوم)') + '</div>' +
+          '<div style="font-size:1.25rem;font-weight:900;color:#fff;">' + esc(d.total_shares || 0) + ' <span style="font-size:0.85rem;color:#93c5fd;">(' + esc(d.today_shares || 0) + ')</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end;">' +
+        '<button type="button" onclick="window.refreshAdminCloudRequestsAndSubs()" style="padding:6px 14px;border-radius:9px;border:1px solid #38bdf8;background:#0f294a;color:#e0f2fe;font-size:0.8rem;font-weight:800;cursor:pointer;">' +
+          (en ? 'Refresh from Server' : 'تحديث الطلبات من الخادم') +
+        '</button>' +
+      '</div>';
+
+    var reqHtml = '<div style="display:flex;flex-direction:column;gap:8px;">' +
+      '<div style="font-size:0.86rem;font-weight:900;color:#f8fafc;">' + (en ? 'Cloud Charge Requests' : 'طلبات الشحن الواردة على الخادم') + '</div>';
+
+    if (reqs.length === 0) {
+      reqHtml += '<div style="padding:10px;border-radius:10px;border:1px dashed rgba(148,163,184,0.35);color:#cbd5e1;font-size:0.82rem;text-align:center;">' +
+        (en ? 'No charge requests on the server yet.' : 'لا توجد طلبات شحن على الخادم حالياً.') + '</div>';
+    } else {
+      reqHtml += reqs.map(function (r) {
+        var stColor = r.status === 'pending' ? '#f59e0b' : (r.status === 'approved' ? '#10b981' : '#ef4444');
+        var stLabel = r.status === 'pending' ? (en ? 'Pending' : 'قيد المراجعة') : (r.status === 'approved' ? (en ? 'Approved' : 'تمت الموافقة') : (en ? 'Rejected' : 'مرفوض'));
+        var kindLabel = r.kind === 'gold' ? (en ? 'Gold Stage' : 'المسرح الذهبي') : (en ? 'Blue Stage' : 'المسرح الأزرق');
+        var btns = r.status === 'pending'
+          ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">' +
+              '<button type="button" data-v83-approve="' + esc(r.id) + '" style="flex:1 1 130px;padding:8px 12px;border-radius:9px;border:1px solid #10b981;background:#064e3b;color:#d1fae5;font-size:0.82rem;font-weight:800;cursor:pointer;">' +
+                (en ? 'Approve (30 Days)' : 'موافقة وتفعيل (30 يوم)') +
+              '</button>' +
+              '<button type="button" data-v83-reject="' + esc(r.id) + '" style="flex:0 0 auto;padding:8px 14px;border-radius:9px;border:1px solid #ef4444;background:#450a0a;color:#fecaca;font-size:0.82rem;font-weight:800;cursor:pointer;">' +
+                (en ? 'Reject' : 'رفض') +
+              '</button>' +
+            '</div>'
+          : '';
+        return (
+          '<div style="padding:11px 13px;border-radius:12px;border:1px solid ' + stColor + ';background:#071326;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<strong style="color:#f8fafc;font-size:0.88rem;">' + esc(r.player_name || (en ? 'Player' : 'لاعب')) + ' <span dir="ltr" style="color:#93c5fd;font-family:monospace;">(ID: ' + esc(r.player_id) + ')</span></strong>' +
+              '<span style="font-size:0.75rem;font-weight:800;padding:2px 9px;border-radius:999px;border:1px solid ' + stColor + ';color:' + stColor + ';">' + stLabel + '</span>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.78rem;color:#cbd5e1;">' +
+              '<span>' + esc(kindLabel) + (r.package_name ? ' — ' + esc(r.package_name) : '') + '</span>' +
+              '<span style="color:#fde68a;">' + esc(r.locked_price_display || ((r.locked_price_amount || 0) + ' ' + (r.locked_currency || ''))) + '</span>' +
+              (r.player_contact ? '<span dir="ltr">' + esc(r.player_contact) + '</span>' : '') +
+              (r.tx_ref ? '<span dir="ltr">TX: ' + esc(r.tx_ref) + '</span>' : '') +
+              '<span>' + esc(fmtDate(r.created_at)) + '</span>' +
+            '</div>' +
+            btns +
+          '</div>'
+        );
+      }).join('');
+    }
+    reqHtml += '</div>';
+
+    var subsHtml = '<div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">' +
+      '<div style="font-size:0.86rem;font-weight:900;color:#fde68a;">' + (en ? '30-Day Subscription Monitor' : 'مراقبة الاشتراكات (المدة: 30 يوماً)') + '</div>';
+    if (subs.length === 0) {
+      subsHtml += '<div style="padding:10px;border-radius:10px;border:1px dashed rgba(148,163,184,0.35);color:#cbd5e1;font-size:0.82rem;text-align:center;">' +
+        (en ? 'No active subscriptions yet.' : 'لا توجد اشتراكات مفعّلة بعد.') + '</div>';
+    } else {
+      subsHtml += subs.map(function (s) {
+        var active = s.computed_status === 'active';
+        var col = active ? '#10b981' : '#64748b';
+        var remTxt = active
+          ? (en ? ('Remaining: ' + s.days_remaining + ' / ' + s.days_total + ' days') : ('متبقي ' + s.days_remaining + ' يوم من ' + s.days_total))
+          : (en ? 'Expired' : 'منتهي');
+        return (
+          '<div style="padding:10px 12px;border-radius:11px;border:1px solid ' + col + ';background:#061020;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<strong style="color:#f8fafc;font-size:0.86rem;">' + esc(s.player_name || (en ? 'Player' : 'لاعب')) + ' <span dir="ltr" style="color:#93c5fd;font-family:monospace;">(' + esc(s.player_id) + ')</span></strong>' +
+              '<span style="font-size:0.76rem;font-weight:800;color:' + (active ? '#6ee7b7' : '#cbd5e1') + ';">' + remTxt + '</span>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.76rem;color:#cbd5e1;">' +
+              '<span>' + (s.kind === 'gold' ? (en ? 'Gold Stage' : 'الذهبي') : (en ? 'Blue Stage' : 'الأزرق')) + '</span>' +
+              '<span style="color:#fde68a;">' + esc(s.locked_price_display || s.locked_currency || '') + '</span>' +
+              '<span>' + (en ? 'Start: ' : 'البدء: ') + esc(fmtDate(s.started_at)) + '</span>' +
+              '<span>' + (en ? 'Ends: ' : 'ينتهي: ') + esc(fmtDate(s.expires_at)) + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+    subsHtml += '</div>';
+
+    box.innerHTML = statsBar + reqHtml + subsHtml;
+  };
+
+  // --- 4. Player checks own server status on load ---
+  function checkMyCloudStatus() {
+    var u = safeJson('millionaire_user_v15');
+    if (!u || !u.id) return;
+    rpcFetch('get_my_charge_status', { p_player_id: String(u.id) });
+  }
+
+  // Trigger cloud refresh whenever Admin panel opens
+  var admModal = document.getElementById('admin-panel-modal');
+  if (admModal) {
+    var obs = new MutationObserver(function () {
+      if (!admModal.classList.contains('hidden')) {
+        window.refreshAdminCloudRequestsAndSubs();
+      }
+    });
+    obs.observe(admModal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#adm-sec-transfers .v78-acc-toggle') : null;
+    if (t) setTimeout(window.refreshAdminCloudRequestsAndSubs, 120);
+  });
+
+  document.addEventListener('click', function (e) {
+    var ab = e.target && e.target.closest ? e.target.closest('[data-v83-approve]') : null;
+    if (ab) { window.adminApproveCloudReq(ab.getAttribute('data-v83-approve')); return; }
+    var rb = e.target && e.target.closest ? e.target.closest('[data-v83-reject]') : null;
+    if (rb) { window.adminRejectCloudReq(rb.getAttribute('data-v83-reject')); return; }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', checkMyCloudStatus);
+  } else {
+    checkMyCloudStatus();
+  }
+})();
+</script>
+
+
+
+<style id="millionaire-v84-secret-share-notify-css">
+  /* Secret animated colorful text on Share label when pending charge requests exist */
+  html body #top-share-page-btn #top-share-page-label.is-secret-pending {
+    background-image: linear-gradient(90deg, #fde047 0%, #38bdf8 25%, #34d399 50%, #f472b6 75%, #fde047 100%) !important;
+    background-size: 300% 100% !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    animation: v84SecretColorFlow 2.6s linear infinite !important;
+  }
+  @keyframes v84SecretColorFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html body #top-share-page-btn #top-share-page-label.is-secret-pending {
+      animation: none !important;
+      color: #fde047 !important;
+      -webkit-text-fill-color: #fde047 !important;
+    }
+  }
+</style>
+<script id="millionaire-v84-secret-share-notify-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+
+  function applyState(hasPending) {
+    var lbl = document.getElementById('top-share-page-label');
+    if (!lbl) return;
+    lbl.classList.toggle('is-secret-pending', Boolean(hasPending));
+  }
+
+  window.checkSecretPendingIndicator = function () {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    fetch(SB_URL + '/rest/v1/rpc/has_pending_charge_requests', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SB_KEY
+      },
+      body: '{}'
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (val) {
+      if (typeof val === 'boolean') applyState(val);
+    }).catch(function () {});
+  };
+
+  // Initial check + lightweight periodic check every 30s when tab is visible
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      window.checkSecretPendingIndicator();
+    });
+  } else {
+    window.checkSecretPendingIndicator();
+  }
+  setInterval(function () {
+    if (!document.hidden) window.checkSecretPendingIndicator();
+  }, 30000);
+
+  // Also refresh immediately after admin approve/reject or request submit
+  var origApprove = window.adminApproveCloudReq;
+  if (typeof origApprove === 'function') {
+    window.adminApproveCloudReq = async function () {
+      var res = await origApprove.apply(this, arguments);
+      setTimeout(window.checkSecretPendingIndicator, 400);
+      return res;
+    };
+  }
+  var origReject = window.adminRejectCloudReq;
+  if (typeof origReject === 'function') {
+    window.adminRejectCloudReq = async function () {
+      var res = await origReject.apply(this, arguments);
+      setTimeout(window.checkSecretPendingIndicator, 400);
+      return res;
+    };
+  }
+  var origRefresh = window.refreshAdminCloudRequestsAndSubs;
+  if (typeof origRefresh === 'function') {
+    window.refreshAdminCloudRequestsAndSubs = async function () {
+      var res = await origRefresh.apply(this, arguments);
+      setTimeout(window.checkSecretPendingIndicator, 300);
+      return res;
+    };
+  }
 })();
 </script>
 
