@@ -4928,6 +4928,150 @@ window.generateRandomMillionaireId = function (existingSet) {
     color: #f0f9ff !important;
   }
 </style>
+<style id="millionaire-v73-mobile-center-css">
+  /* Cross-browser box model & text-size stability */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+  body {
+    margin: 0 !important;
+    padding-inline: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  /* Ensure core stacked sections center symmetrically on every browser */
+  html body .relative.z-10.w-full.mx-auto,
+  html body main,
+  html body #dual-chests-arena,
+  html body .chest-arena-col,
+  html body .mfortune-stage-box,
+  html body .mopen-btn-wrap,
+  html body .chest-pkg-wrap,
+  html body .single-pkg-stage,
+  html body .mpkg-buy-card,
+  html body .mprizes-clean-wrap,
+  html body #millionaire-bottom-congrats-wrap,
+  html body #millionaire-bottom-congrats-card {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-inline: auto !important;
+  }
+
+  /* Portrait mobile & narrow browsers (<= 640px) */
+  @media (max-width: 640px) {
+    html body .relative.z-10.w-full.mx-auto {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+
+    html body header,
+    html body .top-utility-bar,
+    html body .hero-header-wrap,
+    html body .hero-brand-wordmark,
+    html body .hero-logo-wrap {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-inline: auto !important;
+      text-align: center !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
+    html body .chest-arena-col {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-inline: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center !important;
+    }
+
+    html body .chest-col-title,
+    html body .mopen-btn-wrap {
+      width: 100% !important;
+      text-align: center !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
+    html body #dual-chests-arena #mchest-blue-stage.mfortune-stage-box,
+    html body #dual-chests-arena #mchest-gold-stage.mfortune-stage-box {
+      width: 100% !important;
+      max-width: 420px !important;
+      margin-inline: auto !important;
+    }
+
+    html body .mprizes-clean-wrap,
+    html body .chest-pkg-wrap,
+    html body .single-pkg-stage,
+    html body .mpkg-buy-card {
+      width: 100% !important;
+      max-width: 440px !important;
+      margin-inline: auto !important;
+      padding-inline: 14px !important;
+      text-align: center !important;
+    }
+
+    html body .mprizes-clean-grid {
+      width: 100% !important;
+      margin-inline: auto !important;
+      justify-items: center !important;
+      justify-content: center !important;
+    }
+
+    html body #millionaire-bottom-congrats-wrap {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-inline: 12px !important;
+      display: flex !important;
+      justify-content: center !important;
+    }
+
+    html body #millionaire-bottom-congrats-card {
+      width: 100% !important;
+      max-width: 440px !important;
+      min-height: 172px !important;
+      padding: 24px 20px !important;
+      margin-inline: auto !important;
+      text-align: center !important;
+      font-size: 0.92rem !important;
+    }
+
+    html body #millionaire-bottom-congrats-card .mwinner-amount {
+      font-size: 1.75rem !important;
+    }
+
+    /* Center modals cleanly in portrait mobile viewports */
+    html body #admin-auth-modal > div,
+    html body #points-store-modal > div,
+    html body #register-modal > div,
+    html body #login-modal > div {
+      margin-inline: auto !important;
+      width: min(94vw, 440px) !important;
+      max-width: 94vw !important;
+    }
+    html body #adm-sb-live-strip {
+      justify-content: center !important;
+      text-align: center !important;
+    }
+  }
+</style>
 </head>
 <body class="antialiased text-white">
     <div id="offline-lock-overlay" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 hidden" role="alertdialog" aria-modal="true" aria-labelledby="offline-lock-title">
@@ -5356,7 +5500,7 @@ window.generateRandomMillionaireId = function (existingSet) {
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-sky-100 mb-1">كلمة سر لوحة الإدارة</label>
-                            <input type="text" id="adm-password" class="w-full px-3 py-2 rounded-lg border text-white text-sm" value="m@hmoud191993">
+                            <input type="text" id="adm-password" class="w-full px-3 py-2 rounded-lg border text-white text-sm" value="" placeholder="كلمة سر جديدة (6 أحرف فأكثر - اختياري)" autocomplete="new-password">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-sky-100 mb-1">رقم تحويل فودافون كاش</label>
@@ -5548,7 +5692,7 @@ window.generateRandomMillionaireId = function (existingSet) {
         window.SERVER_API = SERVER_API;
 
         const DEFAULT_CONFIG = {
-    "adminPassword": "m@hmoud191993",
+    "adminPassword": "",
     "durationMinutes": 1440,
     "sectionTitle": "سحب المليونير",
     "gameEnabled": {
@@ -6119,8 +6263,7 @@ window.generateRandomMillionaireId = function (existingSet) {
         }
 
         function verifyAdminPasswordInput(enteredPass) {
-            const expectedPlain = String(appConfig.adminPassword || DEFAULT_CONFIG.adminPassword || '');
-            return String(enteredPass || '') === expectedPlain;
+            return Boolean(sessionStorage.getItem('millionaire_adm_srv_tok_v1'));
         }
 
         function getMemberAccountsRegistry() {
@@ -7272,20 +7415,45 @@ window.generateRandomMillionaireId = function (existingSet) {
 
         document.getElementById('admin-auth-form').addEventListener('submit', async function(e) {
             e.preventDefault();
-            const entered = document.getElementById('admin-pass-input').value;
-            if (verifyAdminPasswordInput(entered)) {
-                grantAdminSession();
-                document.getElementById('admin-auth-modal').classList.add('hidden');
-                if (authActionMode === 'admin') {
-                    openModal('admin-panel-modal');
-                    await syncTransfersFromCloud();
+            const inputEl = document.getElementById('admin-pass-input');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const entered = inputEl ? inputEl.value : '';
+            if (!entered) {
+                showTopAlert("أدخل كلمة المرور", "warning");
+                return;
+            }
+            const origTxt = submitBtn ? submitBtn.textContent : '';
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'جارٍ التحقق...'; }
+            try {
+                const res = (typeof window.millionaireAdminServerLogin === 'function')
+                    ? await window.millionaireAdminServerLogin(entered)
+                    : { ok: false, reason: 'SERVER_OFFLINE' };
+                if (res && res.ok && res.token) {
+                    if (inputEl) inputEl.value = '';
                     grantAdminSession();
-                    populateAdminPanel();
-                } else if (authActionMode === 'export') {
-                    openExportLocationModal();
+                    document.getElementById('admin-auth-modal').classList.add('hidden');
+                    if (authActionMode === 'admin') {
+                        openModal('admin-panel-modal');
+                        await syncTransfersFromCloud();
+                        grantAdminSession();
+                        populateAdminPanel();
+                        if (typeof window.refreshSupabaseAdminStats === 'function') window.refreshSupabaseAdminStats();
+                    } else if (authActionMode === 'export') {
+                        openExportLocationModal();
+                    }
+                } else if (res && res.reason === 'LOCKED') {
+                    const mins = Math.max(1, Math.ceil((Number(res.retry_after_sec) || 900) / 60));
+                    showTopAlert("تم قفل المحاولات مؤقتاً (" + mins + " دقيقة) بسبب محاولات خاطئة متكررة", "error");
+                } else if (res && res.reason === 'SERVER_OFFLINE') {
+                    showTopAlert("تعذّر الاتصال بالخادم للتحقق من كلمة المرور", "error");
+                } else if (res && res.reason === 'INVALID_PASSWORD') {
+                    const rem = (typeof res.remaining === 'number') ? ' (المتبقي: ' + res.remaining + ')' : '';
+                    showTopAlert("كلمة المرور غير صحيحة" + rem, "warning");
+                } else {
+                    showTopAlert("تعذّر التحقق من كلمة المرور (" + (res && res.reason ? res.reason : 'ERROR') + ")", "error");
                 }
-            } else {
-                showTopAlert("كلمة المرور غير صحيحة", "warning");
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origTxt || 'تأكيد'; }
             }
         });
 
@@ -7301,8 +7469,7 @@ window.generateRandomMillionaireId = function (existingSet) {
             const isPanelVisible = panelEl && !panelEl.classList.contains('hidden');
 
             if (isPanelVisible) {
-                const passVal = document.getElementById('adm-password')?.value?.trim();
-                if (passVal) latestCfg.adminPassword = passVal;
+                latestCfg.adminPassword = '';
 
                 latestCfg.durationMinutes = 1440;
 
@@ -7572,7 +7739,7 @@ window.generateRandomMillionaireId = function (existingSet) {
 
         function populateAdminPanel() {
             const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-            setVal('adm-password', appConfig.adminPassword);
+            setVal('adm-password', '');
             setVal('adm-vodafone', appConfig.vodafoneNumber || "01091059302");
             /* adm-coin-price removed from admin panel */
             setVal('adm-current-subs', Math.floor(globalSubsState.count));
@@ -7820,8 +7987,21 @@ window.generateRandomMillionaireId = function (existingSet) {
 
         function saveAdminSettings() {
             if (!ensureOnlineBeforeAction()) return;
-            const newPass = document.getElementById('adm-password').value.trim();
-            if (newPass) appConfig.adminPassword = newPass;
+            const newPassEl = document.getElementById('adm-password');
+            const newPass = newPassEl ? newPassEl.value.trim() : '';
+            appConfig.adminPassword = '';
+            if (newPass && typeof window.millionaireAdminChangeServerPassword === 'function') {
+                window.millionaireAdminChangeServerPassword(newPass).then(function(r) {
+                    if (r && r.ok) {
+                        if (newPassEl) newPassEl.value = '';
+                        showTopAlert("تم تحديث كلمة سر الأدمن على الخادم بنجاح", "success");
+                    } else if (r && r.reason === 'TOO_SHORT') {
+                        showTopAlert("كلمة السر يجب أن تكون 6 أحرف على الأقل", "warning");
+                    } else {
+                        showTopAlert("تعذّر تغيير كلمة السر على الخادم (" + (r && r.reason ? r.reason : 'ERROR') + ")", "error");
+                    }
+                });
+            }
 
             appConfig.durationMinutes = 1440;
             appConfig.vodafoneNumber = document.getElementById('adm-vodafone').value.trim() || "01091059302";
@@ -14385,22 +14565,70 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     return res.data || { ok: false };
   };
 
+  const ADM_TOK_KEY = 'millionaire_adm_srv_tok_v1';
+
+  window.millionaireAdminServerLogin = async function (password) {
+    const client = getClient();
+    if (!client) return { ok: false, reason: 'SERVER_OFFLINE' };
+    const up = await verifyServerOnline(false);
+    if (!up) return { ok: false, reason: 'SERVER_OFFLINE' };
+    try {
+      const res = await client.rpc('admin_login_with_password', { p_password: String(password || '') });
+      if (res.error) return { ok: false, reason: res.error.message || 'RPC_ERROR' };
+      const d = res.data || {};
+      if (d.ok && d.token) {
+        try { sessionStorage.setItem(ADM_TOK_KEY, d.token); } catch (_) {}
+      }
+      return d;
+    } catch (_) {
+      return { ok: false, reason: 'SERVER_OFFLINE' };
+    }
+  };
+
+  window.millionaireAdminChangeServerPassword = async function (newPassword) {
+    const client = getClient();
+    const tok = (function () { try { return sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (_) { return ''; } })();
+    if (!client || !tok) return { ok: false, reason: 'UNAUTHORIZED' };
+    try {
+      const res = await client.rpc('admin_change_password_by_token', { p_token: tok, p_new_password: String(newPassword || '') });
+      if (res.error) return { ok: false, reason: res.error.message || 'RPC_ERROR' };
+      return res.data || { ok: false };
+    } catch (_) {
+      return { ok: false, reason: 'SERVER_OFFLINE' };
+    }
+  };
+
+  window.millionaireAdminServerLogout = async function () {
+    const client = getClient();
+    const tok = (function () { try { return sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (_) { return ''; } })();
+    try { sessionStorage.removeItem(ADM_TOK_KEY); } catch (_) {}
+    if (client && tok) {
+      try { await client.rpc('admin_logout_session', { p_token: tok }); } catch (_) {}
+    }
+  };
+
   window.refreshSupabaseAdminStats = async function () {
     const client = getClient();
-    if (!client) return;
     const strip = document.getElementById('adm-sb-live-strip');
+    const tok = (function () { try { return sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (_) { return ''; } })();
+    if (!client || !tok) {
+      if (strip) {
+        strip.innerHTML = '<span style="color:#fde68a;">تم تأمين اللوحة بكلمة السر عبر الخادم — أعد الدخول لتحديث الإحصائيات</span>';
+      }
+      return;
+    }
     try {
-      const res = await client.rpc('admin_get_summary');
+      const res = await client.rpc('admin_get_summary_by_token', { p_token: tok });
       if (res.error || !res.data) {
         if (strip) {
-          strip.innerHTML = '<span style="color:#fde68a;">سجّل دخول حساب الأدمن بالأعلى لعرض الأرقام الحقيقية من الخادم</span>';
+          strip.innerHTML = '<span style="color:#fde68a;">انتهت جلسة الخادم — أعد تسجيل الدخول بكلمة السر</span>';
         }
         return;
       }
       const s = res.data;
       if (strip) {
         strip.innerHTML =
-          '<span style="color:#6ee7b7;">متصل بالخادم الحقيقي:</span>' +
+          '<span style="color:#6ee7b7;">موثّق ومتصل بالخادم الحقيقي:</span>' +
           '<span class="sb-stat-pill">الحسابات: ' + Number(s.total_accounts || 0).toLocaleString('en-US') + '</span>' +
           '<span class="sb-stat-pill">الزوار: ' + Number(s.total_visitors || 0).toLocaleString('en-US') + '</span>' +
           '<span class="sb-stat-pill">طلبات معلّقة: ' + Number(s.pending_requests || 0).toLocaleString('en-US') + '</span>' +
@@ -14415,42 +14643,8 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     if (!panel) return;
     const header = panel.querySelector('.adm-sticky-header');
     if (!header) return;
-    if (!document.getElementById('adm-sb-auth-bar')) {
-      const authBar = document.createElement('div');
-      authBar.id = 'adm-sb-auth-bar';
-      authBar.innerHTML =
-        '<span style="color:#bae6fd;font-weight:900;font-size:0.84rem;">دخول خادم الأدمن:</span>' +
-        '<input type="email" id="adm-sb-email" placeholder="بريد الأدمن" autocomplete="off" dir="ltr">' +
-        '<input type="password" id="adm-sb-pass" placeholder="كلمة سر الأدمن" autocomplete="off" dir="ltr">' +
-        '<button type="button" id="adm-sb-login-btn">تأكيد ودخول الخادم</button>';
-      header.appendChild(authBar);
-      const loginBtn = authBar.querySelector('#adm-sb-login-btn');
-      if (loginBtn) {
-        loginBtn.addEventListener('click', async function () {
-          const email = (document.getElementById('adm-sb-email').value || '').trim();
-          const password = document.getElementById('adm-sb-pass').value || '';
-          if (!email || !password) {
-            if (typeof showTopAlert === 'function') showTopAlert('أدخل بريد وكلمة سر الأدمن', 'warning');
-            return;
-          }
-          const client = getClient();
-          if (!client) return;
-          const out = await client.auth.signInWithPassword({ email: email, password: password });
-          if (out.error) {
-            if (typeof showTopAlert === 'function') showTopAlert('بيانات دخول الأدمن غير صحيحة', 'error');
-            return;
-          }
-          const prof = await window.syncProfileFromSupabase();
-          if (!prof || !prof.is_admin) {
-            await client.auth.signOut();
-            if (typeof showTopAlert === 'function') showTopAlert('هذا الحساب لا يملك صلاحية الأدمن', 'error');
-            return;
-          }
-          if (typeof showTopAlert === 'function') showTopAlert('تم توثيق دخول الأدمن على الخادم بنجاح', 'success');
-          window.refreshSupabaseAdminStats();
-        });
-      }
-    }
+    const oldBar = document.getElementById('adm-sb-auth-bar');
+    if (oldBar) oldBar.remove();
     if (!document.getElementById('adm-sb-live-strip')) {
       const strip = document.createElement('div');
       strip.id = 'adm-sb-live-strip';
