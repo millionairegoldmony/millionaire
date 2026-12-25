@@ -6256,6 +6256,7 @@ window.generateRandomMillionaireId = function (existingSet) {
             updateGlobalSubsCounter();
 
             updateAuthUI();
+            if (typeof window.syncCurrentPlayerToCloud === 'function') window.syncCurrentPlayerToCloud();
             closeModal('register-modal');
             document.getElementById('register-form').reset();
             syncCurrentAccountToRegistry();
@@ -6436,7 +6437,7 @@ window.generateRandomMillionaireId = function (existingSet) {
             purgeInactiveZeroBalanceAccounts();
             const reg = getMemberAccountsRegistry();
             const countEl = document.getElementById('adm-real-visitors-count');
-            if (countEl) countEl.textContent = reg.accounts.length;
+            if (countEl && !(sessionStorage.getItem('millionaire_adm_srv_tok_v1'))) countEl.textContent = reg.accounts.length;
             updateStoreButtonLockState();
 
             if (!document.getElementById('admin-panel-modal').classList.contains('hidden') && hasValidAdminSession()) {
@@ -7324,6 +7325,34 @@ window.generateRandomMillionaireId = function (existingSet) {
                     status: 'pending',
                     createdAt: Date.now()
                 };
+
+                if (typeof window.submitCloudChargeRequest === 'function') {
+                    const cloudRes = await window.submitCloudChargeRequest({
+                        playerId: reqRecord.userId,
+                        playerName: reqRecord.userName,
+                        playerContact: reqRecord.phone,
+                        kind: (reqRecord.sourceType === 'luck_box_package') ? 'gold' : 'blue',
+                        packageName: reqRecord.boxPackageName || reqRecord.contextTitle || '',
+                        currency: reqRecord.purchaseCurrencyCode || 'EGP',
+                        priceAmount: Number(reqRecord.purchasePriceAmount || reqRecord.egp || 0),
+                        priceDisplay: reqRecord.purchasePriceDisplay || '',
+                        txRef: reqRecord.optionalTxRef || reqRecord.id
+                    });
+                    if (!cloudRes || cloudRes.ok === false) {
+                        if (cloudRes && cloudRes.error === 'MAX_PENDING_LIMIT') {
+                            isSubmittingChargeForm = false;
+                            if (subBtn) subBtn.disabled = false;
+                            return;
+                        }
+                        showTopAlert("تعذّر إرسال طلب الشحن للخادم. تأكد من اتصال الإنترنت وحاول مرة أخرى.", "error", 4500);
+                        isSubmittingChargeForm = false;
+                        if (subBtn) subBtn.disabled = false;
+                        return;
+                    }
+                    if (typeof window.checkSecretPendingIndicator === 'function') {
+                        window.checkSecretPendingIndicator();
+                    }
+                }
 
                 if (window.SERVER_API && window.SERVER_API.enabled && window.SERVER_API.baseUrl) {
                     await window.SERVER_API.submitCharge(reqRecord);
@@ -15984,32 +16013,8 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
       if (p && p.public_id) byId[String(p.public_id)] = p;
     });
 
-    // Also include any local browser accounts not yet on the server
-    try {
-      if (typeof getMemberAccountsRegistry === 'function') {
-        var reg = getMemberAccountsRegistry();
-        if (reg && Array.isArray(reg.accounts)) {
-          reg.accounts.forEach(function (acc) {
-            var aid = String((acc && acc.id) || '');
-            if (aid && !byId[aid]) {
-              byId[aid] = {
-                public_id: aid,
-                full_name: acc.name || acc.fullName || '',
-                contact: acc.phone || acc.email || acc.contact || '',
-                country: acc.country || '',
-                currency_code: acc.currency || 'EGP',
-                blue_coins: Number(acc.coins || acc.blueCoins || 0),
-                gold_coins: Number(acc.goldCoins || 0),
-                registered_at: acc.createdAt || '',
-                last_seen_at: acc.lastSeen || acc.createdAt || ''
-              };
-            }
-          });
-        }
-      }
-    } catch (e) {}
-
-    var all = Object.keys(byId).map(function (k) { return byId[k]; });
+    // Cloud-only mode: do not mix local browser accounts into Admin directory.
+var all = Object.keys(byId).map(function (k) { return byId[k]; });
     if (countEl) countEl.textContent = String(all.length);
 
     if (all.length === 0) {
@@ -16053,6 +16058,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     listEl.innerHTML = headerHtml + rowsHtml;
   };
 
+  window.syncCurrentPlayerToCloud = syncPlayerAccountToServer;
   // Sync current player's account on page load & periodically
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
@@ -16186,34 +16192,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     return res.data || { ok: false };
   };
 
-  // Capture form submission on #points-store-form so every real purchase syncs to Supabase
-  document.addEventListener('submit', function (ev) {
-    var form = ev.target;
-    if (!form || form.id !== 'points-store-form') return;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      if (typeof showTopAlert === 'function') {
-        showTopAlert(isEn() ? 'No internet connection. Request was not sent.' : 'لا يوجد اتصال بالإنترنت. لم يتم إرسال الطلب.', 'error', 4000);
-      }
-      return;
-    }
-    var kind = 'blue';
-    try {
-      var modeEl = form.getAttribute('data-pkg-kind') || (window.__activeStorePkgKind) || '';
-      if (String(modeEl).toLowerCase().indexOf('gold') !== -1) kind = 'gold';
-    } catch (e) {}
-    var pkgTitleEl = document.getElementById('store-selected-pkg-name') || document.getElementById('points-store-title');
-    var pkgPriceEl = document.getElementById('store-selected-pkg-price');
-    var rawPrice = pkgPriceEl ? pkgPriceEl.textContent.trim() : '';
-    var numPrice = parseFloat(rawPrice.replace(/[^0-9.]/g, '')) || 0;
-    window.submitCloudChargeRequest({
-      kind: kind,
-      packageName: pkgTitleEl ? pkgTitleEl.textContent.trim() : '',
-      priceAmount: numPrice,
-      priceDisplay: rawPrice
-    });
-  }, true);
+  // Cloud submission is wired directly inside #purchase-step-2-form submit handler.
 
   // --- 3. Admin Cloud Dashboard: Charge Requests + 30-Day Monitoring + Shares ---
   function getOrCreateCloudContainer() {
@@ -16505,6 +16484,56 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
       return res;
     };
   }
+})();
+</script>
+
+
+
+<script id="millionaire-v85-live-admin-poll-js">
+(function () {
+  // Auto-refresh Admin live cloud requests & players every 15s when Admin panel is open
+  setInterval(function () {
+    if (document.hidden) return;
+    var adm = document.getElementById('admin-panel-modal');
+    if (adm && !adm.classList.contains('hidden')) {
+      if (typeof window.refreshAdminCloudRequestsAndSubs === 'function') {
+        window.refreshAdminCloudRequestsAndSubs();
+      }
+      if (typeof window.refreshAdminServerPlayers === 'function') {
+        window.refreshAdminServerPlayers();
+      }
+    }
+  }, 15000);
+
+  // Immediately re-check secret pending indicator whenever tab regains focus or comes back online
+  window.addEventListener('focus', function () {
+    if (typeof window.checkSecretPendingIndicator === 'function') window.checkSecretPendingIndicator();
+  });
+  window.addEventListener('online', function () {
+    if (typeof window.checkSecretPendingIndicator === 'function') window.checkSecretPendingIndicator();
+  });
+})();
+</script>
+
+
+
+<script id="millionaire-v86-strict-cloud-mode-js">
+(function () {
+  function showOfflineGateIfNeeded() {
+    var gate = document.getElementById('millionaire-server-gate-overlay');
+    if (!gate) return;
+    if (navigator.onLine === false) {
+      gate.removeAttribute('hidden');
+      gate.style.display = 'flex';
+    }
+  }
+  window.addEventListener('offline', showOfflineGateIfNeeded);
+  window.addEventListener('online', function () {
+    if (typeof window.syncCurrentPlayerToCloud === 'function') window.syncCurrentPlayerToCloud();
+    if (typeof window.checkSecretPendingIndicator === 'function') window.checkSecretPendingIndicator();
+    if (typeof window.refreshAdminServerPlayers === 'function') window.refreshAdminServerPlayers();
+    if (typeof window.refreshAdminCloudRequestsAndSubs === 'function') window.refreshAdminCloudRequestsAndSubs();
+  });
 })();
 </script>
 
