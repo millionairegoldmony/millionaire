@@ -6679,6 +6679,10 @@ window.generateRandomMillionaireId = function (existingSet) {
         }
 
         function renderAdminVisitorsList() {
+            if (sessionStorage.getItem('millionaire_adm_srv_tok_v1')) {
+                if (typeof window.refreshAdminServerPlayers === 'function') window.refreshAdminServerPlayers();
+                return;
+            }
             if (!hasValidAdminSession()) return;
             const listEl = document.getElementById('adm-visitors-list');
             if (!listEl) return;
@@ -7336,7 +7340,8 @@ window.generateRandomMillionaireId = function (existingSet) {
                         currency: reqRecord.purchaseCurrencyCode || 'EGP',
                         priceAmount: Number(reqRecord.purchasePriceAmount || reqRecord.egp || 0),
                         priceDisplay: reqRecord.purchasePriceDisplay || '',
-                        txRef: reqRecord.optionalTxRef || reqRecord.id
+                        txRef: reqRecord.optionalTxRef || reqRecord.id,
+                        screenshotData: reqRecord.screenshotData || ''
                     });
                     if (!cloudRes || cloudRes.ok === false) {
                         if (cloudRes && cloudRes.error === 'MAX_PENDING_LIMIT') {
@@ -8006,7 +8011,7 @@ window.generateRandomMillionaireId = function (existingSet) {
             setTimeout(() => {
                 if (a.parentNode) a.parentNode.removeChild(a);
                 URL.revokeObjectURL(url);
-            }, 15000);
+            }, 3000);
             closeExportLocationModal();
             showTopAlert(`المتصفح لا يدعم اختيار المجلد مباشرة، تم تنزيل ${fileName}`, "info");
         }
@@ -14982,7 +14987,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
       verifyServerOnline(false).then(function (up) {
         if (up) window.syncProfileFromSupabase();
       });
-    }, 15000);
+    }, 3000);
     // Keep Admin live stats refreshed when Admin panel is open
     if (!adminSummaryTimer) {
       adminSummaryTimer = setInterval(function () {
@@ -16173,7 +16178,8 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
       p_locked_currency: String(p.currency || cur || 'EGP'),
       p_locked_price_amount: Number(p.priceAmount || 0),
       p_locked_price_display: String(p.priceDisplay || ''),
-      p_tx_ref: String(txVal)
+      p_tx_ref: String(txVal),
+      p_screenshot_data: String(p.screenshotData || '')
     };
     if (!payload.p_player_id) return { ok: false, error: 'NO_USER' };
     var res = await rpcFetch('submit_charge_request', payload);
@@ -16316,6 +16322,9 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
               (r.tx_ref ? '<span dir="ltr">TX: ' + esc(r.tx_ref) + '</span>' : '') +
               '<span>' + esc(fmtDate(r.created_at)) + '</span>' +
             '</div>' +
+            (r.screenshot_data && String(r.screenshot_data).indexOf('data:image/') === 0
+              ? '<div style="margin-top:6px;"><img src="' + esc(r.screenshot_data) + '" data-v87-zoom-img="1" alt="Receipt" style="max-width:160px;max-height:110px;border-radius:9px;border:1px solid #38bdf8;cursor:pointer;object-fit:cover;" /></div>'
+              : '') +
             btns +
           '</div>'
         );
@@ -16457,7 +16466,7 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   }
   setInterval(function () {
     if (!document.hidden) window.checkSecretPendingIndicator();
-  }, 30000);
+  }, 3000);
 
   // Also refresh immediately after admin approve/reject or request submit
   var origApprove = window.adminApproveCloudReq;
@@ -16503,7 +16512,7 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
         window.refreshAdminServerPlayers();
       }
     }
-  }, 15000);
+  }, 3000);
 
   // Immediately re-check secret pending indicator whenever tab regains focus or comes back online
   window.addEventListener('focus', function () {
@@ -16533,6 +16542,66 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
     if (typeof window.checkSecretPendingIndicator === 'function') window.checkSecretPendingIndicator();
     if (typeof window.refreshAdminServerPlayers === 'function') window.refreshAdminServerPlayers();
     if (typeof window.refreshAdminCloudRequestsAndSubs === 'function') window.refreshAdminCloudRequestsAndSubs();
+  });
+})();
+</script>
+
+
+
+<style id="millionaire-v87-multicolor-secret-css">
+  /* Force unmistakable multi-color animation on Share label when pending charge requests exist */
+  html body #top-share-page-btn #top-share-page-label.is-secret-pending {
+    background: none !important;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: #ff4d6d !important;
+    -webkit-text-fill-color: #ff4d6d !important;
+    animation: v87MultiColorCycle 2.4s ease-in-out infinite !important;
+    font-weight: 900 !important;
+  }
+  @keyframes v87MultiColorCycle {
+    0%   { color: #ff4d6d; -webkit-text-fill-color: #ff4d6d; }
+    25%  { color: #ffd166; -webkit-text-fill-color: #ffd166; }
+    50%  { color: #06d6a0; -webkit-text-fill-color: #06d6a0; }
+    75%  { color: #38bdf8; -webkit-text-fill-color: #38bdf8; }
+    90%  { color: #c084fc; -webkit-text-fill-color: #c084fc; }
+    100% { color: #ff4d6d; -webkit-text-fill-color: #ff4d6d; }
+  }
+  #v87-receipt-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483600;
+    background: rgba(2, 6, 18, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    cursor: pointer;
+  }
+  #v87-receipt-lightbox[hidden] { display: none !important; }
+  #v87-receipt-lightbox img {
+    max-width: 96vw;
+    max-height: 90vh;
+    border-radius: 12px;
+    border: 2px solid #38bdf8;
+    object-fit: contain;
+  }
+</style>
+<div id="v87-receipt-lightbox" hidden onclick="this.setAttribute('hidden','')">
+  <img id="v87-receipt-lightbox-img" src="" alt="Receipt preview" />
+</div>
+<script id="millionaire-v87-lightbox-js">
+(function () {
+  document.addEventListener('click', function (e) {
+    var img = e.target && e.target.closest ? e.target.closest('[data-v87-zoom-img]') : null;
+    if (!img) return;
+    var lb = document.getElementById('v87-receipt-lightbox');
+    var lbImg = document.getElementById('v87-receipt-lightbox-img');
+    if (lb && lbImg) {
+      lbImg.src = img.src;
+      lb.removeAttribute('hidden');
+    }
   });
 })();
 </script>
