@@ -5356,7 +5356,7 @@ window.generateRandomMillionaireId = function (existingSet) {
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-sky-100 mb-1">كلمة سر لوحة الإدارة</label>
-                            <input type="text" id="adm-password" class="w-full px-3 py-2 rounded-lg border text-white text-sm" value="191993">
+                            <input type="text" id="adm-password" class="w-full px-3 py-2 rounded-lg border text-white text-sm" value="m@hmoud191993">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-sky-100 mb-1">رقم تحويل فودافون كاش</label>
@@ -5548,7 +5548,7 @@ window.generateRandomMillionaireId = function (existingSet) {
         window.SERVER_API = SERVER_API;
 
         const DEFAULT_CONFIG = {
-    "adminPassword": "191993",
+    "adminPassword": "m@hmoud191993",
     "durationMinutes": 1440,
     "sectionTitle": "سحب المليونير",
     "gameEnabled": {
@@ -14261,13 +14261,14 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     }
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(function () { ctrl.abort(); }, 7000);
+      const t = setTimeout(function () { ctrl.abort(); }, 10000);
+      const headers = { 'apikey': SB_KEY };
+      if (!SB_KEY.startsWith('sb_publishable_')) {
+        headers['Authorization'] = 'Bearer ' + SB_KEY;
+      }
       const res = await fetch(SB_URL + '/rest/v1/site_settings?select=key&limit=1', {
         method: 'GET',
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY
-        },
+        headers: headers,
         cache: 'no-store',
         signal: ctrl.signal
       });
@@ -14275,6 +14276,9 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
       if (!res.ok) throw new Error('HTTP_' + res.status);
       serverOnline = true;
       window.__millionServerOnline = true;
+      const okOv = ensureGateOverlay();
+      const okMsg = okOv.querySelector('.mgate-msg');
+      if (okMsg) okMsg.textContent = 'يجب أن يكون الموقع متصلاً بالإنترنت والخادم بشكل مستمر لمنع التلاعب أو تسجيل بيانات مؤقتة.';
       setGateVisible(false);
       if (showAlertOnSuccess && typeof showTopAlert === 'function') {
         showTopAlert('تم التحقق من الاتصال بالخادم بنجاح', 'success');
@@ -14283,6 +14287,12 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     } catch (err) {
       serverOnline = false;
       window.__millionServerOnline = false;
+      const ov = ensureGateOverlay();
+      const msgEl = ov.querySelector('.mgate-msg');
+      if (msgEl) {
+        const code = err && err.message ? String(err.message) : 'NETWORK';
+        msgEl.textContent = 'يجب أن يكون الموقع متصلاً بالإنترنت والخادم بشكل مستمر لمنع التلاعب أو تسجيل بيانات مؤقتة. (' + code + ')';
+      }
       setGateVisible(true);
       return false;
     }
