@@ -5072,6 +5072,249 @@ window.generateRandomMillionaireId = function (existingSet) {
     }
   }
 </style>
+<style id="millionaire-v74-mobile-fix-css">
+  /* === Root Fix for Mobile Clipping, Single-Line Play Button, Center Stage & Mobile Admin Panel === */
+
+  /* 1. Never allow horizontal overflow or RTL left-clipping on any viewport */
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+    margin: 0 !important;
+    padding-inline: 0 !important;
+  }
+
+  /* 2. Force package cards & inner boxes strictly inside parent width (fixes 96vw left-clip!) */
+  html body #dual-chests-arena #daily-box-packages-grid,
+  html body #dual-chests-arena #luck-box-packages-grid,
+  html body #dual-chests-arena .chest-pkg-wrap,
+  html body #dual-chests-arena .single-pkg-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body #dual-chests-arena #daily-box-packages-grid .mpkg-buy-card.is-blue,
+  html body #dual-chests-arena #luck-box-packages-grid .mpkg-buy-card.is-gold,
+  html body .mpkg-buy-card {
+    width: 100% !important;
+    max-width: 480px !important;
+    min-width: 0 !important;
+    margin: 8px auto 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  html body .mpkg-buy-card .mpkg-buy-head {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  html body .mpkg-buy-card .mpkg-buy-title-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  html body .mpkg-buy-card .mpkg-buy-title {
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  html body .mpkg-buy-card .mpkg-buy-perk {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  html body .mpkg-buy-card .mpkg-buy-perk span {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    line-height: 1.5 !important;
+  }
+
+  /* 3. Keep "العب الآن" button on ONE clean crisp line on all devices */
+  html body #dual-chests-arena .mopen-unified-btn,
+  html body .mopen-unified-btn {
+    white-space: nowrap !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    min-width: min(230px, 88vw) !important;
+    max-width: 96% !important;
+    padding: 0 22px !important;
+    height: 52px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin-inline: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  html body .mopen-unified-btn > span,
+  html body .mopen-unified-btn .mopen-label {
+    white-space: nowrap !important;
+  }
+
+  /* 4. Dead-center card stage inside its column */
+  html body #dual-chests-arena #mchest-blue-stage.mfortune-stage-box,
+  html body #dual-chests-arena #mchest-gold-stage.mfortune-stage-box {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    left: auto !important;
+    right: auto !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    margin-inline: auto !important;
+    overflow: hidden !important;
+  }
+
+  html body #dual-chests-arena .mfortune-track {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* 5. Portrait mobile precision (<= 640px) */
+  @media (max-width: 640px) {
+    html body .relative.z-10.w-full.mx-auto {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      overflow-x: clip !important;
+    }
+
+    html body #dual-chests-arena {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding-inline: 0 !important;
+    }
+
+    html body #dual-chests-arena .chest-arena-col {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      padding-inline: 0 !important;
+      overflow: hidden !important;
+    }
+
+    html body #dual-chests-arena #daily-box-packages-grid .mpkg-buy-card.is-blue,
+    html body #dual-chests-arena #luck-box-packages-grid .mpkg-buy-card.is-gold {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 14px 12px !important;
+      border-radius: 16px !important;
+    }
+
+    html body .mpkg-buy-card .mpkg-buy-title {
+      font-size: 0.98rem !important;
+    }
+
+    html body .mpkg-buy-card .mpkg-buy-price {
+      font-size: 0.82rem !important;
+      padding: 4px 10px !important;
+    }
+
+    html body .mpkg-buy-card .mpkg-buy-perk {
+      font-size: 0.8rem !important;
+      padding: 8px 10px !important;
+    }
+
+    html body #dual-chests-arena .mopen-unified-btn,
+    html body .mopen-unified-btn {
+      height: 48px !important;
+      font-size: 1rem !important;
+      padding: 0 20px !important;
+      min-width: 214px !important;
+    }
+
+    /* 6. Clean, Symmetric Mobile Admin Panel (<= 640px) */
+    html body #admin-panel-modal {
+      padding: 8px !important;
+      overflow-x: hidden !important;
+    }
+
+    html body #admin-panel-modal > div {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      padding: 12px !important;
+      border-radius: 14px !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+    }
+
+    html body #admin-panel-modal .adm-sticky-header {
+      padding: 10px !important;
+      gap: 8px !important;
+    }
+
+    html body #admin-panel-modal .adm-tabs,
+    html body #admin-panel-modal [class*="adm-tab"] {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+
+    html body #admin-panel-modal .grid,
+    html body #admin-panel-modal [class*="grid-cols-"] {
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+
+    html body #admin-panel-modal input,
+    html body #admin-panel-modal select,
+    html body #admin-panel-modal textarea {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    html body #admin-panel-modal table {
+      display: block !important;
+      width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+
+    html body #adm-sb-live-strip {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      padding: 8px !important;
+      text-align: center !important;
+    }
+
+    html body #adm-sb-live-strip > span:first-child {
+      grid-column: 1 / -1 !important;
+      text-align: center !important;
+    }
+
+    html body #adm-sb-live-strip .sb-stat-pill {
+      font-size: 0.78rem !important;
+      padding: 5px 6px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+  }
+</style>
 </head>
 <body class="antialiased text-white">
     <div id="offline-lock-overlay" class="fixed inset-0 z-[99999] flex items-center justify-center p-4 hidden" role="alertdialog" aria-modal="true" aria-labelledby="offline-lock-title">
