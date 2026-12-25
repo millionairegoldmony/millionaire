@@ -174,7 +174,7 @@
         cursor: pointer;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
-        filter:);
+        filter: none;
         transition: transform 0.2s ease, filter 0.2s ease;
     }
     .hero-brand-wordmark img {
@@ -187,7 +187,7 @@
     }
     .hero-brand-wordmark:hover {
         transform: scale(1.025);
-        filter:);
+        filter: none;
     }
     .hero-brand-wordmark:active {
         transform: scale(0.98);
@@ -202,7 +202,7 @@
     }
     .replica-brand-emblem {
         display: block;
-        filter:);
+        filter: none;
     }
 
     /* === الصناديق والبطاقات (.rgb-box) — تصميم تيتانيوم معدني بحدود سيان واضحة === */
@@ -1356,7 +1356,7 @@ body.is-lite-mode .mchest-visual-btn.is-idle {
             height: 22px;
             object-fit: contain;
             display: inline-block;
-            filter:);
+            filter: none;
         }
         .mdg-play-btn:disabled .mdg-play-cost-pill {
             opacity: 0.5;
@@ -1577,7 +1577,7 @@ body.is-lite-mode .mchest-visual-btn.is-idle {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter:);
+  filter: none;
   white-space: nowrap;
 }
 @media (max-width: 640px) {
@@ -2035,7 +2035,7 @@ body.is-lite-mode .mchest-visual-btn.is-idle {
 .dbox-gift-tile:hover {
   animation-play-state: paused;
   transform: translateY(-8px) scale(1.1);
-  filter:);
+  filter: none;
 }
 .dbox-gift-tile:active {
   transform: translateY(-2px) scale(0.96);
@@ -2060,7 +2060,7 @@ body.is-lite-mode .mchest-visual-btn.is-idle {
   52% { transform: translateX(11px) rotate(11deg) scale(1.22); }
   66% { transform: translateX(-7px) rotate(-7deg) scale(1.25); }
   80% { transform: translateX(7px) rotate(7deg) scale(1.28); }
-  90% { transform: translateY(-10px) rotate(0deg) scale(1.32); filter: brightness(1.35)); }
+  90% { transform: translateY(-10px) rotate(0deg) scale(1.32); filter: brightness(1.35); }
   100% { transform: translateY(0) rotate(0deg) scale(1); }
 }
 .dbox-gift-tile.is-claimed {
@@ -2380,7 +2380,7 @@ button, a, input, select, textarea {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter:);
+  filter: none;
 }
 .vip-gold-vault .lbox-grid > .dbox-card {
   max-width: 360px;
@@ -2667,7 +2667,7 @@ button {
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  filter:) !important;
+  filter: none !important;
 }
 
 
@@ -3066,7 +3066,7 @@ header div:has(> #header-points-balance-val) { display: none !important; }
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     if (typeof window.THREE === "undefined") {
-      document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');
+      /* unused three.js loader removed */
     }
   </script>
 
@@ -5313,6 +5313,58 @@ window.generateRandomMillionaireId = function (existingSet) {
       overflow: hidden !important;
       text-overflow: ellipsis !important;
     }
+  }
+</style>
+<style id="millionaire-v76-active-pkg-selector-css">
+  .mpkg-sub-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  .mpkg-sub-coins-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #0a2038;
+    border: 1px solid #38bdf8;
+    color: #e0f2fe;
+    font-size: 0.78rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .mpkg-multi-cur-note {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fde68a;
+    text-align: center;
+    margin: 4px 0 8px;
+    line-height: 1.45;
+  }
+  .mpkg-sub-row.is-selected {
+    border: 1.5px solid #10b981 !important;
+    background: #071e26 !important;
+  }
+  .mpkg-sub-pick-btn {
+    width: 100%;
+    margin: 4px 0 8px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid #38bdf8;
+    background: #0d2542;
+    color: #bae6fd;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .mpkg-sub-pick-btn.is-selected {
+    border-color: #10b981;
+    background: #083028;
+    color: #6ee7b7;
   }
 </style>
 </head>
@@ -8652,15 +8704,58 @@ window.generateRandomMillionaireId = function (existingSet) {
         const stageName = isEn
           ? (kind === 'gold' ? 'Golden Millionaire Stage' : 'Millionaire Stage')
           : (kind === 'gold' ? 'مسرح المليونير الذهبي' : 'مسرح المليونير');
-        const rows = list.map(function (s, idx) {
+        const distinctCurs = Array.from(new Set(list.map(function (s) {
+          return String((s && s.lockedCurrencyCode) || '').trim().toUpperCase();
+        }).filter(Boolean)));
+        const hasMultiCur = distinctCurs.length > 1;
+        const selKey = kind === 'gold' ? 'millionaire_selected_sub_gold_v1' : 'millionaire_selected_sub_blue_v1';
+        let savedSel = '';
+        try { savedSel = String(localStorage.getItem(selKey) || ''); } catch (_) {}
+        const getSubId = function (s) {
+          return String(s.id || (String(s.lockedCurrencyCode || '') + '_' + String(s.purchasedAt || s.expiresAt || '')));
+        };
+        let activeSelId = savedSel && list.some(function (s) { return getSubId(s) === savedSel; })
+          ? savedSel
+          : getSubId(list[0]);
+        try { localStorage.setItem(selKey, activeSelId); } catch (_) {}
+
+        let stageBal = 0;
+        try {
+          if (kind === 'gold') {
+            stageBal = Math.max(0, Math.floor(Number(localStorage.getItem('millionaire_gold_coins_v1') || 0)));
+          } else {
+            const uc = JSON.parse(localStorage.getItem('millionaire_user_coins_v15') || '{}');
+            stageBal = Math.max(0, Math.floor(Number(uc.totalCoins || 0)));
+          }
+        } catch (_) {}
+
+        const rows = list.map(function (s) {
           const t = computeSubTiming(s, now);
           const cd = formatDailyCountdown(t.nextCoinInMs);
-          return '<div class="mpkg-sub-row mpkg-sub-row-cd">' +
+          const subId = getSubId(s);
+          const isSelected = subId === activeSelId;
+          const ownCoins = (typeof s.coinsBalance === 'number' && isFinite(s.coinsBalance))
+            ? Math.max(0, Math.floor(s.coinsBalance))
+            : (list.length === 1 ? stageBal : Math.max(0, Math.floor(Number(s.coinsCount || t.currentDay || 0))));
+          const curCode = String(s.lockedCurrencyCode || '').trim().toUpperCase();
+          const pickBtn = hasMultiCur
+            ? ('<button type="button" class="mpkg-sub-pick-btn' + (isSelected ? ' is-selected' : '') + '" data-select-sub-kind="' + kind + '" data-select-sub-id="' + escapeHtml(subId) + '" data-select-sub-cur="' + escapeHtml(curCode) + '">' +
+                (isSelected
+                  ? (isEn ? 'Selected to play first' : 'محددة للعب أولاً')
+                  : (isEn ? 'Play this package' : 'العب بهذه الباقة')) +
+              '</button>')
+            : '';
+          return '<div class="mpkg-sub-row mpkg-sub-row-cd' + (hasMultiCur && isSelected ? ' is-selected' : '') + '">' +
             '<div class="mpkg-sub-meta">' +
-              '<span class="mpkg-sub-title">' + (isEn ? 'Plan #' : 'اشتراك #') + (idx + 1) + ' • ' + (isEn ? ('Day ' + t.currentDay + ' of ' + t.totalDays) : ('اليوم ' + t.currentDay + ' من ' + t.totalDays)) + '</span>' +
+              '<span class="mpkg-sub-title">' + (isEn ? ('Day ' + t.currentDay + ' of ' + t.totalDays) : ('اليوم ' + t.currentDay + ' من ' + t.totalDays)) + '</span>' +
               '<span class="mpkg-sub-days">' + (isEn ? (t.remDays + ' days left') : ('متبقي ' + t.remDays + ' يوم')) + '</span>' +
             '</div>' +
-            (s.lockedCurrencyCode ? ('<span class="mpkg-sub-locked-curr" dir="ltr">' + (s.lockedPriceDisplay ? s.lockedPriceDisplay : ((Number(s.lockedPriceAmount) > 0 ? Number(s.lockedPriceAmount).toLocaleString('en-US') + ' ' : '') + s.lockedCurrencyCode)) + '</span>') : '') + '<div class="mpkg-sub-countdown-bar" data-sub-kind="' + kind + '" data-sub-purchased="' + t.purchasedAt + '" data-sub-expires="' + Number(s.expiresAt) + '" data-sub-total="' + t.totalDays + '">' +
+            '<div class="mpkg-sub-badges-row">' +
+              (s.lockedCurrencyCode ? ('<span class="mpkg-sub-locked-curr" dir="ltr">' + (s.lockedPriceDisplay ? s.lockedPriceDisplay : ((Number(s.lockedPriceAmount) > 0 ? Number(s.lockedPriceAmount).toLocaleString('en-US') + ' ' : '') + s.lockedCurrencyCode)) + '</span>') : '') +
+              '<span class="mpkg-sub-coins-pill">' + (isEn ? ('Coins: ' + ownCoins) : ('العملات: ' + ownCoins)) + '</span>' +
+            '</div>' +
+            pickBtn +
+            '<div class="mpkg-sub-countdown-bar" data-sub-kind="' + kind + '" data-sub-purchased="' + t.purchasedAt + '" data-sub-expires="' + Number(s.expiresAt) + '" data-sub-total="' + t.totalDays + '">' +
               '<span class="mpkg-cd-label">' + (isEn ? ('Next coin to open ' + stageName + ' in:') : ('العملة القادمة لفتح ' + stageName + ' خلال:')) + '</span>' +
               '<span class="mpkg-cd-timer" dir="ltr">' + cd + '</span>' +
             '</div>' +
@@ -8668,9 +8763,10 @@ window.generateRandomMillionaireId = function (existingSet) {
         }).join('');
         return '<div class="mpkg-subs-box">' +
           '<div class="mpkg-subs-head">' +
-            '<span>' + (isEn ? 'Active Subscriptions (' + list.length + ')' : 'اشتراكاتك النشطة (' + list.length + ')') + '</span>' +
+            '<span>' + (isEn ? 'Active Packages' : 'باقاتك المفعّلة') + '</span>' +
             '<span class="mpkg-subs-total">' + list.length + ' ' + labelUnit + (isEn ? '/day' : ' يومياً') + '</span>' +
           '</div>' +
+          (hasMultiCur ? ('<div class="mpkg-multi-cur-note">' + (isEn ? 'Multiple currencies detected — select which package to play with first:' : 'لديك أكثر من عملة — حدد الباقة التي تريد اللعب بها أولاً:') + '</div>') : '') +
           rows +
         '</div>';
       }
@@ -9195,7 +9291,7 @@ window.generateRandomMillionaireId = function (existingSet) {
   };
 
   window.formatAmountFromEgp = function (amountEgp, opts) {
-    const cur = getCurObj(window.getSelectedCurrencyCode());
+    const cur = getCurObj((opts && opts.currencyCode) ? String(opts.currencyCode).trim().toUpperCase() : window.getSelectedCurrencyCode());
     const numEgp = Number(amountEgp) || 0;
     const val = numEgp; // NEVER change numeric value when changing currency — label/symbol only
     let formatted;
@@ -10925,10 +11021,13 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
            '<span class="mstack-cur">' + cur + '</span>';
   }
 
-  function formatPrizeText(amountEgp) {
+  function formatPrizeText(amountEgp, kind) {
+    const lockedCur = (typeof window.getEffectiveStageCurrency === 'function')
+      ? window.getEffectiveStageCurrency(kind)
+      : (typeof window.getSelectedCurrencyCode === 'function' ? window.getSelectedCurrencyCode() : 'EGP');
     try {
       if (typeof window.formatAmountFromEgp === 'function') {
-        return window.formatAmountFromEgp(amountEgp, { compact: false });
+        return window.formatAmountFromEgp(amountEgp, { compact: false, currencyCode: lockedCur });
       }
       if (typeof window.formatMoney === 'function') {
         return window.formatMoney(amountEgp);
@@ -10965,7 +11064,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
         ];
     const cards = [];
     tiers.forEach(function (pair) {
-      cards.push({ amount: pair[0], label: formatPrizeText(pair[0]), theme: pair[1], isRetry: false });
+      cards.push({ amount: pair[0], label: formatPrizeText(pair[0], kind), theme: pair[1], isRetry: false });
       cards.push({ amount: 0, label: retryLabel, theme: 'theme-retry', isRetry: true });
       cards.push({ amount: 0, label: retryLabel, theme: 'theme-retry', isRetry: true });
       cards.push({ amount: 0, label: retryLabel, theme: 'theme-retry', isRetry: true });
@@ -11828,18 +11927,18 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
   .mopen-coin-pill .mcoin-logo-img {
     width: 24px !important;
     height: 24px !important;
-    filter:);
+    filter: none;
   }
   .mopen-unified-btn.is-gold .mopen-coin-pill .mcoin-logo-img {
-    filter:) sepia(0.35) saturate(1.6) hue-rotate(-8deg);
+    filter: sepia(0.35) saturate(1.6) hue-rotate(-8deg);
   }
   .mpkg-coin-badge .mcoin-logo-img {
     width: 34px !important;
     height: 34px !important;
-    filter:);
+    filter: none;
   }
   .mpkg-coin-badge.is-gold .mcoin-logo-img {
-    filter:) sepia(0.35) saturate(1.6) hue-rotate(-8deg);
+    filter: sepia(0.35) saturate(1.6) hue-rotate(-8deg);
   }
   .mpkg-buy-perk .mcoin-logo-img {
     width: 24px !important;
@@ -11885,7 +11984,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
   }
   html body #luck-box-packages-grid .mpkg-buy-card.is-gold .mpkg-coin-badge .mcoin-logo-img,
   html body #luck-box-packages-grid .mpkg-buy-card.is-gold .mpkg-buy-perk .mcoin-logo-img {
-    filter:) !important;
+    filter: none !important;
   }
   html body #luck-box-packages-grid .mpkg-buy-card.is-gold .mpkg-buy-perk {
     background: rgba(56, 189, 248, 0.08) !important;
@@ -12280,7 +12379,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter:);
+    filter: none;
     user-select: none;
   }
   html[lang="en"] body .hero-brand-wordmark img,
@@ -12338,7 +12437,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
   html body .mpkg-buy-card.is-gold .mcoin-logo-img,
   html body .mpkg-coin-badge.is-gold .mcoin-logo-img,
   html body .mopen-unified-btn.is-gold .mcoin-logo-img {
-    filter: sepia(1) saturate(3.4) hue-rotate(8deg) brightness(1.08)) !important;
+    filter: sepia(1) saturate(3.4) hue-rotate(8deg) brightness(1.08) !important;
   }
 
   /* Cleanly color-coded Admin transfer requests & panel polish */
@@ -12413,14 +12512,14 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     color: transparent !important;
     -webkit-text-stroke: 2px rgba(12, 74, 110, 0.78) !important;
     paint-order: stroke fill !important;
-    filter:))) !important;
+    filter: none !important;
     padding: 4px 10px !important;
   }
 
   /* 2. Golden Millionaire coin icon inside the Golden Stage cards */
   html body #mchest-gold-stage .mfortune-logo-wrap img,
   html body #mchest-gold-stage .mcoin-logo-img {
-    filter: sepia(1) saturate(3.5) hue-rotate(8deg) brightness(1.1)) !important;
+    filter: sepia(1) saturate(3.5) hue-rotate(8deg) brightness(1.1) !important;
   }
 
   /* 3. Enlarged, bolder prizes below Play button on both stages */
@@ -12511,7 +12610,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
   html body #dual-chests-arena #daily-box-packages-grid .mpkg-buy-card.is-blue .mpkg-buy-perk .mcoin-logo-img,
   html body #dual-chests-arena #mdg-playBtn .mcoin-logo-img,
   html body #dual-chests-arena #mchest-blue-stage .mfortune-logo-wrap img {
-    filter:) !important;
+    filter: none !important;
   }
 
   html body #dual-chests-arena #luck-box-packages-section .mcoin-logo-img,
@@ -12520,7 +12619,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
   html body #dual-chests-arena #mchest-gold-open-btn .mcoin-logo-img,
   html body #dual-chests-arena #mchest-gold-stage .mfortune-logo-wrap img,
   html body #dual-chests-arena #mchest-gold-stage .mcoin-logo-img {
-    filter: sepia(1) saturate(3.8) hue-rotate(10deg) brightness(1.12) contrast(1.06)) !important;
+    filter: sepia(1) saturate(3.8) hue-rotate(10deg) brightness(1.12) contrast(1.06) !important;
   }
 
   /* 3. Prominent professional horizontal divider with generous spacing ABOVE Golden stage */
@@ -14589,40 +14688,16 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     color: #f8fafc;
     font-variant-numeric: tabular-nums;
   }
-  #adm-sb-auth-bar {
-    background: #081529;
-    border: 1.5px solid #38bdf8;
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin: 8px 0 14px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  #adm-sb-auth-bar input {
-    flex: 1 1 160px;
-    min-width: 150px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: #050c18;
-    border: 1px solid #334e7a;
-    color: #fff;
-    font-size: 0.86rem;
-  }
-  #adm-sb-auth-bar button {
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid #10b981;
-    background: #0a2a24;
-    color: #6ee7b7;
-    font-weight: 800;
-    font-size: 0.84rem;
-    cursor: pointer;
-  }
 </style>
 <script id="millionaire-v72-supabase-live-js">
 (function () {
+  function isEn() {
+    try {
+      return (typeof window.getMillionaireLang === 'function' && window.getMillionaireLang() === 'en') ||
+             document.documentElement.lang === 'en' ||
+             localStorage.getItem('millionaire_lang_v1') === 'en';
+    } catch (_) { return false; }
+  }
   const SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
   const SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
   const VISITOR_KEY = 'millionaire_visitor_sid_v1';
@@ -14647,9 +14722,9 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     ov.hidden = true;
     ov.innerHTML =
       '<div class="mgate-card" role="alertdialog" aria-live="assertive">' +
-        '<h2 class="mgate-title">الاتصال بالخادم مطلوب</h2>' +
-        '<p class="mgate-msg">يجب أن يكون الموقع متصلاً بالإنترنت والخادم بشكل مستمر لمنع التلاعب أو تسجيل بيانات مؤقتة.</p>' +
-        '<button type="button" class="mgate-btn" id="mgate-retry-btn">إعادة التحقق الآن</button>' +
+        '<h2 class="mgate-title">' + (isEn() ? 'Server Connection Required' : 'الاتصال بالخادم مطلوب') + '</h2>' +
+        '<p class="mgate-msg">' + (isEn() ? 'The site must stay connected to the server to prevent tampering or temporary offline data.' : 'يجب أن يكون الموقع متصلاً بالإنترنت والخادم بشكل مستمر لمنع التلاعب أو تسجيل بيانات مؤقتة.') + '</p>' +
+        '<button type="button" class="mgate-btn" id="mgate-retry-btn">' + (isEn() ? 'Retry Verification' : 'إعادة التحقق الآن') + '</button>' +
       '</div>';
     document.body.appendChild(ov);
     const btn = ov.querySelector('#mgate-retry-btn');
@@ -14701,10 +14776,10 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
       window.__millionServerOnline = true;
       const okOv = ensureGateOverlay();
       const okMsg = okOv.querySelector('.mgate-msg');
-      if (okMsg) okMsg.textContent = 'يجب أن يكون الموقع متصلاً بالإنترنت والخادم بشكل مستمر لمنع التلاعب أو تسجيل بيانات مؤقتة.';
+      if (okMsg) okMsg.textContent = isEn() ? 'The site must stay connected to the server to prevent tampering or temporary offline data.' : 'يجب أن يكون الموقع متصلاً بالإنترنت والخادم بشكل مستمر لمنع التلاعب أو تسجيل بيانات مؤقتة.';
       setGateVisible(false);
       if (showAlertOnSuccess && typeof showTopAlert === 'function') {
-        showTopAlert('تم التحقق من الاتصال بالخادم بنجاح', 'success');
+        showTopAlert(isEn() ? 'Server connection verified successfully' : 'تم التحقق من الاتصال بالخادم بنجاح', 'success');
       }
       return true;
     } catch (err) {
@@ -14856,7 +14931,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     const tok = (function () { try { return sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (_) { return ''; } })();
     if (!client || !tok) {
       if (strip) {
-        strip.innerHTML = '<span style="color:#fde68a;">تم تأمين اللوحة بكلمة السر عبر الخادم — أعد الدخول لتحديث الإحصائيات</span>';
+        strip.innerHTML = '<span style="color:#fde68a;">' + (isEn() ? 'Admin panel is server-secured — sign in again to refresh live stats' : 'تم تأمين اللوحة بكلمة السر عبر الخادم — أعد الدخول لتحديث الإحصائيات') + '</span>';
       }
       return;
     }
@@ -14864,19 +14939,19 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
       const res = await client.rpc('admin_get_summary_by_token', { p_token: tok });
       if (res.error || !res.data) {
         if (strip) {
-          strip.innerHTML = '<span style="color:#fde68a;">انتهت جلسة الخادم — أعد تسجيل الدخول بكلمة السر</span>';
+          strip.innerHTML = '<span style="color:#fde68a;">' + (isEn() ? 'Server session expired — sign in again with your password' : 'انتهت جلسة الخادم — أعد تسجيل الدخول بكلمة السر') + '</span>';
         }
         return;
       }
       const s = res.data;
       if (strip) {
         strip.innerHTML =
-          '<span style="color:#6ee7b7;">موثّق ومتصل بالخادم الحقيقي:</span>' +
-          '<span class="sb-stat-pill">الحسابات: ' + Number(s.total_accounts || 0).toLocaleString('en-US') + '</span>' +
-          '<span class="sb-stat-pill">الزوار: ' + Number(s.total_visitors || 0).toLocaleString('en-US') + '</span>' +
-          '<span class="sb-stat-pill">طلبات معلّقة: ' + Number(s.pending_requests || 0).toLocaleString('en-US') + '</span>' +
-          '<span class="sb-stat-pill">العملات العادية: ' + Number(s.total_blue_coins || 0).toLocaleString('en-US') + '</span>' +
-          '<span class="sb-stat-pill">العملات الذهبية: ' + Number(s.total_gold_coins || 0).toLocaleString('en-US') + '</span>';
+          '<span style="color:#6ee7b7;">' + (isEn() ? 'Verified & live on server:' : 'موثّق ومتصل بالخادم الحقيقي:') + '</span>' +
+          '<span class="sb-stat-pill">' + (isEn() ? 'Accounts: ' : 'الحسابات: ') + Number(s.total_accounts || 0).toLocaleString('en-US') + '</span>' +
+          '<span class="sb-stat-pill">' + (isEn() ? 'Visitors: ' : 'الزوار: ') + Number(s.total_visitors || 0).toLocaleString('en-US') + '</span>' +
+          '<span class="sb-stat-pill">' + (isEn() ? 'Pending: ' : 'طلبات معلّقة: ') + Number(s.pending_requests || 0).toLocaleString('en-US') + '</span>' +
+          '<span class="sb-stat-pill">' + (isEn() ? 'Blue Coins: ' : 'العملات العادية: ') + Number(s.total_blue_coins || 0).toLocaleString('en-US') + '</span>' +
+          '<span class="sb-stat-pill">' + (isEn() ? 'Gold Coins: ' : 'العملات الذهبية: ') + Number(s.total_gold_coins || 0).toLocaleString('en-US') + '</span>';
       }
     } catch (_) {}
   };
@@ -14940,6 +15015,207 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     document.addEventListener('DOMContentLoaded', bootSupabase);
   } else {
     bootSupabase();
+  }
+})();
+</script>
+<script id="millionaire-v75-package-currency-lock-js">
+(function () {
+  const BLUE_SUBS_KEY = 'millionaire_blue_subs_v1';
+  const GOLD_SUBS_KEY = 'millionaire_gold_subs_v1';
+
+  function getActiveSubsForKind(kind) {
+    try {
+      const key = kind === 'gold' ? GOLD_SUBS_KEY : BLUE_SUBS_KEY;
+      const raw = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(raw)) return [];
+      const now = Date.now();
+      return raw.filter(function (s) {
+        return s && Number(s.expiresAt) > now;
+      });
+    } catch (_) {
+      return [];
+    }
+  }
+
+  window.getLockedPackageCurrency = function (kind) {
+    const active = getActiveSubsForKind(kind);
+    if (!active.length) return null;
+    const selKey = kind === 'gold' ? 'millionaire_selected_sub_gold_v1' : 'millionaire_selected_sub_blue_v1';
+    let savedSel = '';
+    try { savedSel = String(localStorage.getItem(selKey) || ''); } catch (_) {}
+    if (savedSel) {
+      const picked = active.find(function (s) {
+        const sid = String(s.id || (String(s.lockedCurrencyCode || '') + '_' + String(s.purchasedAt || s.expiresAt || '')));
+        return sid === savedSel;
+      });
+      if (picked) {
+        const pCode = String(picked.lockedCurrencyCode || '').trim().toUpperCase();
+        if (pCode && /^[A-Z]{3}$/.test(pCode)) return pCode;
+      }
+    }
+    for (let i = 0; i < active.length; i++) {
+      const code = String(active[i].lockedCurrencyCode || '').trim().toUpperCase();
+      if (code && /^[A-Z]{3}$/.test(code)) return code;
+    }
+    return null;
+  };
+
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('[data-select-sub-kind]') : null;
+    if (!btn) return;
+    const kind = btn.getAttribute('data-select-sub-kind');
+    const subId = btn.getAttribute('data-select-sub-id') || '';
+    const cur = String(btn.getAttribute('data-select-sub-cur') || '').trim().toUpperCase();
+    if (!kind || !subId) return;
+    const selKey = kind === 'gold' ? 'millionaire_selected_sub_gold_v1' : 'millionaire_selected_sub_blue_v1';
+    try { localStorage.setItem(selKey, subId); } catch (_) {}
+    if (typeof window.enforcePackageCurrencyLocks === 'function') window.enforcePackageCurrencyLocks();
+    if (kind === 'gold' && typeof window.renderLuckBoxPackages === 'function') window.renderLuckBoxPackages();
+    if (kind === 'blue' && typeof window.renderDailyBoxPackages === 'function') window.renderDailyBoxPackages();
+    if (cur && typeof showTopAlert === 'function') {
+      const isEn = typeof window.getMillionaireLang === 'function' && window.getMillionaireLang() === 'en';
+      showTopAlert(
+        isEn ? ('Selected ' + cur + ' package to play first') : ('تم تحديد باقة ' + cur + ' للعب بها أولاً'),
+        'success'
+      );
+    }
+  });
+
+  window.getEffectiveStageCurrency = function (kind) {
+    const locked = window.getLockedPackageCurrency(kind);
+    if (locked) return locked;
+    if (typeof window.getSelectedCurrencyCode === 'function') {
+      return window.getSelectedCurrencyCode();
+    }
+    try {
+      return (localStorage.getItem('millionaire_currency_v1') || 'EGP').trim().toUpperCase();
+    } catch (_) {
+      return 'EGP';
+    }
+  };
+
+  function getLockedStageDisplayNotice(kind, code) {
+    const isEn = typeof window.getMillionaireLang === 'function' && window.getMillionaireLang() === 'en';
+    if (isEn) {
+      return (kind === 'gold' ? 'Golden Package' : 'Millionaire Package') +
+        ' is locked to ' + code + ' — cards and spins use ' + code + ' only';
+    }
+    return (kind === 'gold' ? 'باقة المليونير الذهبي' : 'باقة المليونير') +
+      ' مفعّلة بعملة ' + code + ' فقط — الكروت واللعب بنفس عملة الباقة';
+  }
+
+  function updateStagePrizeChipsToCurrency(kind, code) {
+    if (!code || typeof window.formatAmountFromEgp !== 'function') return;
+    const isEn = typeof window.getMillionaireLang === 'function' && window.getMillionaireLang() === 'en';
+    const amounts = kind === 'gold'
+      ? [5000000, 4000000, 3000000, 2000000, 1000000]
+      : [1000000, 750000, 500000, 250000, 100000];
+    const colId = kind === 'gold' ? 'mchest-gold-col' : 'mchest-blue-col';
+    const col = document.getElementById(colId) || (kind === 'gold' ? document.querySelector('.chest-arena-col.is-gold') : document.querySelector('.chest-arena-col.is-blue'));
+    if (!col) return;
+    const cards = col.querySelectorAll('.mprizes-clean-grid .mprize-clean-card, .mprizes-clean-grid [data-base-egp]');
+    cards.forEach(function (card, idx) {
+      const baseAmt = Number(card.getAttribute('data-base-egp')) || amounts[idx];
+      if (!baseAmt) return;
+      const formatted = window.formatAmountFromEgp(baseAmt, { compact: baseAmt >= 1000000, currencyCode: code });
+      const valEl = card.querySelector('.mprize-clean-val, .mstack-num, strong, span');
+      if (valEl && card.querySelector('.mstack-num')) {
+        const m = formatted.match(/^([^0-9٠-٩]*)([0-9٠-٩][0-9٠-٩,،.]*)\s*(.*)$/);
+        if (m) {
+          const nEl = card.querySelector('.mstack-num');
+          const cEl = card.querySelector('.mstack-cur');
+          if (nEl) nEl.textContent = (m[2] || '').trim();
+          if (cEl) cEl.textContent = ((m[3] || m[1] || code)).trim();
+        }
+      } else if (valEl) {
+        valEl.textContent = formatted;
+      }
+    });
+
+    // Show/update crisp locked-currency badge inside the stage column
+    let badge = col.querySelector('.mpkg-stage-currency-lock-badge');
+    const locked = window.getLockedPackageCurrency(kind);
+    if (locked) {
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.className = 'mpkg-stage-currency-lock-badge';
+        badge.style.cssText =
+          'display:inline-flex;align-items:center;justify-content:center;gap:6px;' +
+          'margin:6px auto 4px;padding:4px 12px;border-radius:999px;' +
+          'background:#0b1c33;border:1px solid ' + (kind === 'gold' ? '#d4af37' : '#38bdf8') + ';' +
+          'color:' + (kind === 'gold' ? '#fde68a' : '#bae6fd') + ';' +
+          'font-size:0.78rem;font-weight:800;text-align:center;max-width:96%;';
+        const titleEl = col.querySelector('.chest-col-title');
+        if (titleEl && titleEl.parentNode) {
+          titleEl.parentNode.insertBefore(badge, titleEl.nextSibling);
+        } else {
+          col.insertBefore(badge, col.firstChild);
+        }
+      }
+      badge.textContent = isEn
+        ? ('Package Currency: ' + locked + ' (Locked)')
+        : ('عملة الباقة المقفولة: ' + locked);
+    } else if (badge) {
+      badge.remove();
+    }
+  }
+
+  window.enforcePackageCurrencyLocks = function () {
+    ['blue', 'gold'].forEach(function (kind) {
+      const eff = window.getEffectiveStageCurrency(kind);
+      updateStagePrizeChipsToCurrency(kind, eff);
+    });
+  };
+
+  // Intercept clicks on Play buttons to ensure currency cannot be bypassed across stages
+  function bindPlayCurrencyGuard() {
+    const blueBtn = document.getElementById('mdg-playBtn');
+    const goldBtn = document.getElementById('mchest-gold-open-btn');
+    [[blueBtn, 'blue'], [goldBtn, 'gold']].forEach(function (pair) {
+      const btn = pair[0], kind = pair[1];
+      if (!btn || btn.dataset.v75CurrGuard) return;
+      btn.dataset.v75CurrGuard = '1';
+      btn.addEventListener('click', function () {
+        const locked = window.getLockedPackageCurrency(kind);
+        if (!locked) return;
+        const selected = (typeof window.getSelectedCurrencyCode === 'function')
+          ? window.getSelectedCurrencyCode()
+          : locked;
+        if (selected !== locked) {
+          updateStagePrizeChipsToCurrency(kind, locked);
+          if (typeof showTopAlert === 'function') {
+            showTopAlert(getLockedStageDisplayNotice(kind, locked), 'warning');
+          }
+        }
+      }, true);
+    });
+  }
+
+  // Wrap applyCurrencyAcrossUI so locked packages always override dropdown currency on their stage
+  const origApply = window.applyCurrencyAcrossUI;
+  if (typeof origApply === 'function' && !origApply.__v75Wrapped) {
+    window.applyCurrencyAcrossUI = function () {
+      const res = origApply.apply(this, arguments);
+      try { window.enforcePackageCurrencyLocks(); } catch (_) {}
+      return res;
+    };
+    window.applyCurrencyAcrossUI.__v75Wrapped = true;
+  }
+
+  function initV75() {
+    bindPlayCurrencyGuard();
+    window.enforcePackageCurrencyLocks();
+    setInterval(function () {
+      if (document.hidden) return;
+      window.enforcePackageCurrencyLocks();
+      bindPlayCurrencyGuard();
+    }, 2500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initV75);
+  } else {
+    initV75();
   }
 })();
 </script>
