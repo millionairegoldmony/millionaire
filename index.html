@@ -7063,7 +7063,7 @@ window.generateRandomMillionaireId = function (existingSet) {
             const isLocked = hasPendingChargeRequestForCurrentUser();
             if (sentBtn) {
                 sentBtn.disabled = isLocked || isSubmittingChargeForm;
-                sentBtn.textContent = isLocked ? 'وصلت للحد الأقصى (طلبين قيد المراجعة)' : 'تم الإرسال';
+                sentBtn.textContent = isLocked ? 'الحد الأقصى (طلبان)' : 'تم الإرسال';
             }
         }
 
@@ -10106,7 +10106,7 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     'إرسال الطلب': 'Submit Request',
     'نسخ': 'Copy',
     'تم الإرسال': 'Transfer Sent',
-    'وصلت للحد الأقصى (طلبين قيد المراجعة)': 'Limit reached (2 pending requests)',
+    'الحد الأقصى (طلبان)': 'Limit: 2 pending',
     'نسخ المنشور والرابط': 'Copy Post & Link',
     'تم النسخ بنجاح!': 'Copied Successfully!',
     'إنشاء حساب': 'Create Account',
@@ -17211,6 +17211,158 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   }
   wrapDecision('adminApproveCloudReq');
   wrapDecision('adminRejectCloudReq');
+})();
+</script>
+
+
+
+<style id="millionaire-v94-steady-btn-css">
+  /* Keep purchase buttons rock-steady with zero flashing/overflow text behind alerts */
+  html body #confirm-transfer-sent-btn,
+  html body #purchase-submit-btn {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+  html body #confirm-transfer-sent-btn::after,
+  html body #purchase-submit-btn::after {
+    animation: none !important;
+    display: none !important;
+  }
+</style>
+<script id="millionaire-v94-instant-sync-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+  var _reqsBusy = false;
+  var _playersBusy = false;
+  var _failCount = 0;
+
+  function isEn() { return document.documentElement.lang === 'en'; }
+
+  // Wrap refreshAdminCloudRequestsAndSubs with in-flight lock so mobile 4G polls never collide
+  var _origReqs = window.refreshAdminCloudRequestsAndSubs;
+  if (typeof _origReqs === 'function') {
+    window.refreshAdminCloudRequestsAndSubs = async function () {
+      if (_reqsBusy) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      _reqsBusy = true;
+      try {
+        await _origReqs.apply(this, arguments);
+        _failCount = 0;
+      } catch (e) {
+        _failCount++;
+      } finally {
+        _reqsBusy = false;
+      }
+    };
+  }
+
+  // Wrap refreshAdminServerPlayers with in-flight lock
+  var _origPlayers = window.refreshAdminServerPlayers;
+  if (typeof _origPlayers === 'function') {
+    window.refreshAdminServerPlayers = async function () {
+      if (_playersBusy) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      _playersBusy = true;
+      try {
+        await _origPlayers.apply(this, arguments);
+      } finally {
+        _playersBusy = false;
+      }
+    };
+  }
+
+  // Instant 0ms optimistic UI on Admin Approve & Reject (card vanishes immediately while RPC runs)
+  function wrapInstantDecision(fnName, isApprove) {
+    var orig = window[fnName];
+    if (typeof orig !== 'function') return;
+    window[fnName] = async function (reqId) {
+      var btn = document.querySelector('[data-v83-approve="' + reqId + '"], [data-v83-reject="' + reqId + '"]');
+      var card = btn ? btn.closest('div[style*="border-radius:12px"]') : null;
+      if (card) {
+        card.style.transition = 'opacity 0.16s ease, transform 0.16s ease';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.97)';
+        setTimeout(function () { card.style.display = 'none'; }, 160);
+      }
+      var badge = document.getElementById('adm-pending-transfers-badge');
+      if (badge) {
+        var cur = Math.max(0, (parseInt(badge.textContent || '0', 10) || 0) - 1);
+        badge.textContent = String(cur);
+        if (cur === 0) {
+          var lbl = document.getElementById('top-share-page-label');
+          if (lbl) lbl.classList.remove('is-secret-pending');
+        }
+      }
+      try {
+        var res = await orig.apply(this, arguments);
+        if (typeof window.checkSecretPendingIndicator === 'function') {
+          window.checkSecretPendingIndicator();
+        }
+        return res;
+      } catch (e) {
+        if (card) {
+          card.style.display = '';
+          card.style.opacity = '1';
+          card.style.transform = 'none';
+        }
+      }
+    };
+  }
+  wrapInstantDecision('adminApproveCloudReq', true);
+  wrapInstantDecision('adminRejectCloudReq', false);
+
+  // Instant player-side subscription delivery check when Realtime fires
+  var _lastActiveSubIds = {};
+  window.checkPlayerInstantApproval = async function () {
+    var u = null;
+    try { u = JSON.parse(localStorage.getItem('millionaire_user_v15') || 'null'); } catch (e) {}
+    if (!u || !u.id) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    try {
+      var r = await fetch(SB_URL + '/rest/v1/rpc/get_my_charge_status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY },
+        body: JSON.stringify({ p_player_id: String(u.id) })
+      });
+      if (!r.ok) return;
+      var data = await r.json();
+      if (!data || !data.ok || !Array.isArray(data.subscriptions)) return;
+      var hadPrev = Object.keys(_lastActiveSubIds).length > 0;
+      data.subscriptions.forEach(function (s) {
+        if (s && s.id && s.computed_status === 'active') {
+          if (hadPrev && !_lastActiveSubIds[s.id]) {
+            if (typeof showTopAlert === 'function') {
+              showTopAlert(
+                isEn()
+                  ? 'Your 30-day package has been approved & activated now!'
+                  : 'تمت الموافقة على طلب الشحن وتفعيل باقتك لمدة 30 يوماً الآن!',
+                'success',
+                5000
+              );
+            }
+          }
+          _lastActiveSubIds[s.id] = true;
+        }
+      });
+      if (!hadPrev && data.subscriptions.length === 0) {
+        _lastActiveSubIds['__init__'] = true;
+      }
+    } catch (e) {}
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', window.checkPlayerInstantApproval);
+  } else {
+    window.checkPlayerInstantApproval();
+  }
+  setInterval(function () {
+    if (!document.hidden && navigator.onLine !== false) {
+      window.checkPlayerInstantApproval();
+    }
+  }, 4000);
 })();
 </script>
 
