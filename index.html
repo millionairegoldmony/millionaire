@@ -6,25 +6,25 @@
     <link rel="icon" type="image/png" sizes="any" href="millionaire-logo.png?v=6">
     <link rel="shortcut icon" type="image/png" href="millionaire-logo.png?v=6">
     <link rel="apple-touch-icon" href="millionaire-logo.png?v=6">
-    <link rel="image_src" href="https://millionairegoldmony.github.io/millionaire/millionaire-logo.jpg?v=5">
-    <meta itemprop="image" content="https://millionairegoldmony.github.io/millionaire/millionaire-logo.jpg?v=5">
+    <link rel="image_src" href="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
+    <meta itemprop="image" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ar_AR">
     <meta property="og:site_name" content="مليونير">
     <meta property="og:title" content="مليونير | السحب اليومي والجوائز المالية">
     <meta property="og:description" content="شارك في سحب المليونير باستخدام عملات المليونير!">
     <meta property="og:url" content="https://millionairegoldmony.github.io/millionaire/">
-    <meta property="og:image" content="https://millionairegoldmony.github.io/millionaire/millionaire-logo.png?v=6">
-    <meta property="og:image:url" content="https://millionairegoldmony.github.io/millionaire/millionaire-logo.png?v=6">
-    <meta property="og:image:secure_url" content="https://millionairegoldmony.github.io/millionaire/millionaire-logo.png?v=6">
+    <meta property="og:image" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
+    <meta property="og:image:url" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
+    <meta property="og:image:secure_url" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="992">
-    <meta property="og:image:height" content="587">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="مليونير">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="مليونير | السحب اليومي والجوائز المالية">
     <meta name="twitter:description" content="شارك في سحب المليونير باستخدام عملات المليونير!">
-    <meta name="twitter:image" content="https://millionairegoldmony.github.io/millionaire/millionaire-logo.png?v=6">
+    <meta name="twitter:image" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
     <meta name="twitter:image:alt" content="مليونير">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -5376,7 +5376,7 @@ window.generateRandomMillionaireId = function (existingSet) {
                             </defs>
                         </svg>
                     </span>
-                    <span id="top-share-page-label" class="text-white" style="color:#ffffff">شارك واربح عملة مليونير مجانا</span>
+                    <span id="top-share-page-label" class="text-white">شارك واربح عملة مليونير مجانا</span>
                 </button>
         </div>
             </div>
@@ -5716,7 +5716,7 @@ window.generateRandomMillionaireId = function (existingSet) {
             <section id="adm-sec-players" class="rgb-box p-4 sm:p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200/20 pb-2.5">
                     <h3 class="text-base font-black text-white">بيانات وحسابات اللاعبين المسجلين</h3>
-                    <button type="button" onclick="toggleAdminVisitorsDrawer()" class="px-3 py-1.5 rounded-lg border border-sky-200/45 bg-slate-900/70 text-xs font-bold text-white cursor-pointer">عرض / إخفاء القائمة</button>
+                    
                 </div>
                 <div id="adm-visitors-details-panel" class="hidden">
                     <div id="adm-visitors-list" class="space-y-3"></div>
@@ -5935,7 +5935,7 @@ window.generateRandomMillionaireId = function (existingSet) {
     "vodafoneNumber": "01091059302",
     "coinValueEgp": 1,
     "globalSubCount": 23556583,
-    "promoText": "اربح اموال لا تنتهي ابدا في عالم العاب المليونير \nانا على مشارف ان امتلك اموال لا حصر لها شارك عالم العاب المليونير واحصل على فرص مجانيه للفوز بجوائز ماليه كبرى يوميا\nالكثير قد فاز بجوائز ماليه كبيره والفرص في عالم العاب المليونير اكثر \nالاموال في عالم المليونير لا تنتهي\nاتبع الرابط ",
+    "promoText": "اربح ملايين لا تنتهي ابدا في عالم المليونير مجانا كل يوم وفي اي مكان في العالم بدون اعلانات او مهام",
     "siteUrl": "https://millionairegoldmony.github.io/millionaire/",
     "platforms": [
         {
@@ -7331,7 +7331,12 @@ window.generateRandomMillionaireId = function (existingSet) {
                 };
 
                 if (typeof window.submitCloudChargeRequest === 'function') {
+                    let uploadedReceiptUrl = '';
+                    if (typeof window.uploadReceiptToSupabaseStorage === 'function') {
+                        uploadedReceiptUrl = await window.uploadReceiptToSupabaseStorage(file, reqRecord.userId);
+                    }
                     const cloudRes = await window.submitCloudChargeRequest({
+                        screenshotUrl: uploadedReceiptUrl,
                         playerId: reqRecord.userId,
                         playerName: reqRecord.userName,
                         playerContact: reqRecord.phone,
@@ -16037,9 +16042,7 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
         '<span style="font-size:0.82rem;font-weight:800;color:#6ee7b7;">' +
           (en ? ('Synced Players on Server: ' + all.length) : ('إجمالي الحسابات المتزامنة من الخادم: ' + all.length)) +
         '</span>' +
-        '<button type="button" onclick="window.refreshAdminServerPlayers()" style="padding:5px 12px;border-radius:8px;border:1px solid #38bdf8;background:#0d2542;color:#e0f2fe;font-size:0.76rem;font-weight:800;cursor:pointer;">' +
-          (en ? 'Refresh' : 'تحديث من الخادم') +
-        '</button>' +
+        '' +
       '</div>';
 
     var rowsHtml = all.map(function (p) {
@@ -16055,6 +16058,11 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
             '<span style="color:#7dd3fc;">' + (en ? 'Blue: ' : 'الأزرق: ') + esc(p.blue_coins || 0) + '</span>' +
             '<span style="color:#fde68a;">' + (en ? 'Gold: ' : 'الذهبي: ') + esc(p.gold_coins || 0) + '</span>' +
             '<span>' + (en ? 'Last seen: ' : 'آخر ظهور: ') + esc(fmtDate(p.last_seen_at || p.registered_at)) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:flex-end;margin-top:6px;">' +
+            '<button type="button" data-v89-del-player="' + esc(p.public_id) + '" data-v89-del-name="' + esc(p.full_name || p.public_id) + '" style="padding:5px 12px;border-radius:8px;border:1px solid #ef4444;background:#3f0d12;color:#fecaca;font-size:0.75rem;font-weight:800;cursor:pointer;">' +
+              (en ? 'Delete Account Permanently' : 'حذف الحساب نهائياً') +
+            '</button>' +
           '</div>' +
         '</div>'
       );
@@ -16179,7 +16187,8 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
       p_locked_price_amount: Number(p.priceAmount || 0),
       p_locked_price_display: String(p.priceDisplay || ''),
       p_tx_ref: String(txVal),
-      p_screenshot_data: String(p.screenshotData || '')
+      p_screenshot_data: p.screenshotUrl ? '' : String(p.screenshotData || ''),
+      p_screenshot_url: String(p.screenshotUrl || '')
     };
     if (!payload.p_player_id) return { ok: false, error: 'NO_USER' };
     var res = await rpcFetch('submit_charge_request', payload);
@@ -16283,9 +16292,7 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
         '</div>' +
       '</div>' +
       '<div style="display:flex;justify-content:flex-end;">' +
-        '<button type="button" onclick="window.refreshAdminCloudRequestsAndSubs()" style="padding:6px 14px;border-radius:9px;border:1px solid #38bdf8;background:#0f294a;color:#e0f2fe;font-size:0.8rem;font-weight:800;cursor:pointer;">' +
-          (en ? 'Refresh from Server' : 'تحديث الطلبات من الخادم') +
-        '</button>' +
+        '' +
       '</div>';
 
     var reqHtml = '<div style="display:flex;flex-direction:column;gap:8px;">' +
@@ -16322,8 +16329,8 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
               (r.tx_ref ? '<span dir="ltr">TX: ' + esc(r.tx_ref) + '</span>' : '') +
               '<span>' + esc(fmtDate(r.created_at)) + '</span>' +
             '</div>' +
-            (r.screenshot_data && String(r.screenshot_data).indexOf('data:image/') === 0
-              ? '<div style="margin-top:6px;"><img src="' + esc(r.screenshot_data) + '" data-v87-zoom-img="1" alt="Receipt" style="max-width:160px;max-height:110px;border-radius:9px;border:1px solid #38bdf8;cursor:pointer;object-fit:cover;" /></div>'
+            ((r.screenshot_url || (r.screenshot_data && String(r.screenshot_data).indexOf('data:image/') === 0))
+              ? '<div style="margin-top:6px;"><img src="' + esc(r.screenshot_url || r.screenshot_data) + '" data-v87-zoom-img="1" alt="Receipt" loading="lazy" style="max-width:180px;max-height:125px;border-radius:9px;border:1px solid #38bdf8;cursor:pointer;object-fit:cover;" /></div>'
               : '') +
             btns +
           '</div>'
@@ -16603,6 +16610,422 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
       lb.removeAttribute('hidden');
     }
   });
+})();
+</script>
+
+
+
+<script id="millionaire-v88-realtime-storage-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+
+  // Upload ORIGINAL full-resolution receipt image (ANY image type: PNG/JPG/WebP/GIF/HEIC/BMP/TIFF/AVIF...)
+  window.uploadReceiptToSupabaseStorage = async function (file, playerId) {
+    if (!file) return '';
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return '';
+    try {
+      var rawName = String(file.name || 'receipt.png');
+      var dot = rawName.lastIndexOf('.');
+      var ext = (dot !== -1 ? rawName.slice(dot + 1) : 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+      var safePid = String(playerId || 'player').replace(/[^a-zA-Z0-9_-]/g, '');
+      var rand = Math.random().toString(36).slice(2, 10);
+      var objectPath = 'pending/' + safePid + '_' + Date.now() + '_' + rand + '.' + ext;
+      var contentType = (file.type && file.type.indexOf('image/') === 0) ? file.type : 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
+
+      var resp = await fetch(SB_URL + '/storage/v1/object/receipts/' + objectPath, {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Content-Type': contentType,
+          'x-upsert': 'false'
+        },
+        body: file
+      });
+      if (!resp.ok) return '';
+      return SB_URL + '/storage/v1/object/public/receipts/' + objectPath;
+    } catch (e) {
+      return '';
+    }
+  };
+
+  // Instant Realtime (< 1s) listener via Supabase Realtime Postgres Changes on live_pulse
+  function onPulseEvent(eventKey) {
+    if (typeof window.checkSecretPendingIndicator === 'function') {
+      window.checkSecretPendingIndicator();
+    }
+    var adm = document.getElementById('admin-panel-modal');
+    if (adm && !adm.classList.contains('hidden')) {
+      if (eventKey === 'players') {
+        if (typeof window.refreshAdminServerPlayers === 'function') window.refreshAdminServerPlayers();
+      } else {
+        if (typeof window.refreshAdminCloudRequestsAndSubs === 'function') window.refreshAdminCloudRequestsAndSubs();
+      }
+    }
+  }
+
+  var rtStarted = false;
+  function startRealtimePulse() {
+    if (rtStarted) return;
+    var client = window.__millionaireSbClient || window.sbClient || null;
+    if (!client && window.supabase && typeof window.supabase.createClient === 'function') {
+      try {
+        client = window.supabase.createClient(SB_URL, SB_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+        window.__millionaireSbClient = client;
+      } catch (e) {}
+    }
+    if (!client || typeof client.channel !== 'function') return;
+    rtStarted = true;
+    try {
+      client.channel('millionaire-live-pulse-v88')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'live_pulse' }, function (payload) {
+          var key = (payload && payload.new && payload.new.event_key) ? payload.new.event_key : 'all';
+          onPulseEvent(key);
+        })
+        .subscribe();
+    } catch (e) {
+      rtStarted = false;
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      startRealtimePulse();
+      setTimeout(startRealtimePulse, 1500);
+    });
+  } else {
+    startRealtimePulse();
+    setTimeout(startRealtimePulse, 1500);
+  }
+  window.addEventListener('online', startRealtimePulse);
+})();
+</script>
+
+
+
+<style id="millionaire-v89-admin-strips-css">
+  /* Guarantee zero menus/tabs anywhere inside Admin & clean single-page arrow strips */
+  html body #admin-panel-modal .adm-quick-nav,
+  html body #admin-panel-modal .v78-acc-body > .flex.flex-wrap.items-center.justify-between.border-b {
+    display: none !important;
+  }
+  html body #admin-panel-modal .v78-acc-section {
+    border-radius: 14px !important;
+    margin-bottom: 10px !important;
+  }
+  html body #admin-panel-modal .v78-acc-toggle {
+    min-height: 48px !important;
+    padding: 12px 16px !important;
+  }
+  /* Inline confirm dialog styling for permanent delete */
+  #v89-del-confirm-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483610;
+    background: rgba(2, 6, 18, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #v89-del-confirm-modal[hidden] { display: none !important; }
+  .v89-del-card {
+    width: min(92vw, 400px);
+    background: #0b162a;
+    border: 1.5px solid #ef4444;
+    border-radius: 16px;
+    padding: 22px 20px;
+    text-align: center;
+    color: #f8fafc;
+    font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+  }
+</style>
+<div id="v89-del-confirm-modal" hidden>
+  <div class="v89-del-card">
+    <div id="v89-del-title" style="font-size:1.05rem;font-weight:900;color:#fca5a5;margin-bottom:8px;">تأكيد الحذف النهائي</div>
+    <div id="v89-del-msg" style="font-size:0.88rem;line-height:1.6;color:#e2e8f0;margin-bottom:16px;"></div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button type="button" id="v89-del-yes-btn" style="padding:9px 18px;border-radius:10px;border:1px solid #ef4444;background:#7f1d1d;color:#fff;font-size:0.86rem;font-weight:800;cursor:pointer;">نعم، حذف نهائياً</button>
+      <button type="button" id="v89-del-no-btn" style="padding:9px 18px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;font-size:0.86rem;font-weight:800;cursor:pointer;">إلغاء</button>
+    </div>
+  </div>
+</div>
+<script id="millionaire-v89-delete-and-autosync-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+  var ADM_TOK_KEY = 'millionaire_adm_srv_tok_v1';
+  var pendingDelId = null;
+
+  function isEn() { return document.documentElement.lang === 'en'; }
+
+  function openConfirm(pid, pname) {
+    pendingDelId = pid;
+    var modal = document.getElementById('v89-del-confirm-modal');
+    var title = document.getElementById('v89-del-title');
+    var msg = document.getElementById('v89-del-msg');
+    var yes = document.getElementById('v89-del-yes-btn');
+    var no = document.getElementById('v89-del-no-btn');
+    if (!modal) return;
+    var en = isEn();
+    title.textContent = en ? 'Confirm Permanent Deletion' : 'تأكيد الحذف النهائي';
+    msg.textContent = en
+      ? ('Permanently delete account "' + pname + '" (ID: ' + pid + ') and all its requests/subscriptions? This cannot be undone.')
+      : ('هل أنت متأكد من حذف الحساب «' + pname + '» (ID: ' + pid + ') نهائياً مع طلباته واشتراكاته؟ لا يمكن التراجع عن هذا الإجراء.');
+    yes.textContent = en ? 'Yes, Delete Permanently' : 'نعم، حذف نهائياً';
+    no.textContent = en ? 'Cancel' : 'إلغاء';
+    modal.removeAttribute('hidden');
+  }
+
+  function closeConfirm() {
+    pendingDelId = null;
+    var modal = document.getElementById('v89-del-confirm-modal');
+    if (modal) modal.setAttribute('hidden', '');
+  }
+
+  async function executePermanentDelete() {
+    var pid = pendingDelId;
+    var tok = '';
+    try { tok = sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (e) {}
+    if (!pid || !tok) { closeConfirm(); return; }
+    var yes = document.getElementById('v89-del-yes-btn');
+    if (yes) yes.disabled = true;
+    try {
+      var r = await fetch(SB_URL + '/rest/v1/rpc/admin_delete_player_by_token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY },
+        body: JSON.stringify({ p_token: tok, p_public_id: String(pid) })
+      });
+      var data = r.ok ? await r.json() : null;
+      closeConfirm();
+      if (data && data.ok) {
+        if (typeof showTopAlert === 'function') {
+          showTopAlert(isEn() ? 'Account deleted permanently.' : 'تم حذف الحساب نهائياً بنجاح.', 'success', 3000);
+        }
+        if (typeof window.refreshAdminServerPlayers === 'function') window.refreshAdminServerPlayers();
+        if (typeof window.refreshAdminCloudRequestsAndSubs === 'function') window.refreshAdminCloudRequestsAndSubs();
+      } else {
+        if (typeof showTopAlert === 'function') {
+          showTopAlert(isEn() ? 'Could not delete account. Check SQL patch & internet.' : 'تعذّر حذف الحساب. تأكد من تشغيل ملف SQL واتصال الإنترنت.', 'error', 4000);
+        }
+      }
+    } catch (e) {
+      closeConfirm();
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'Network error while deleting account.' : 'خطأ في اتصال الإنترنت أثناء الحذف.', 'error', 3500);
+      }
+    } finally {
+      if (yes) yes.disabled = false;
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var delBtn = e.target && e.target.closest ? e.target.closest('[data-v89-del-player]') : null;
+    if (delBtn) {
+      openConfirm(delBtn.getAttribute('data-v89-del-player'), delBtn.getAttribute('data-v89-del-name') || '');
+      return;
+    }
+    if (e.target && e.target.id === 'v89-del-no-btn') { closeConfirm(); return; }
+    if (e.target && e.target.id === 'v89-del-yes-btn') { executePermanentDelete(); return; }
+  });
+})();
+</script>
+
+
+
+<style id="millionaire-v90-compact-currency-css">
+  /* Compact currency pill matching the exact size & feel of the Language toggle button,
+     while keeping full clear country + currency names inside the opened dropdown list */
+  html body .currency-select-wrap {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: auto !important;
+    max-width: fit-content !important;
+  }
+  html body #v90-cur-pill-label {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    min-width: 58px !important;
+    height: 36px !important;
+    padding: 0 11px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.65) !important;
+    background: rgba(8, 22, 40, 0.92) !important;
+    color: #e0f2fe !important;
+    font-size: 0.78rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.04em !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    line-height: 1 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+  }
+  html body #v90-cur-pill-label .v90-arrow {
+    font-size: 0.62rem !important;
+    color: #7dd3fc !important;
+    opacity: 0.9 !important;
+  }
+  html body #millionaire-currency-select {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 0 !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    z-index: 2 !important;
+  }
+  html body #millionaire-currency-select option {
+    background: #0b1220 !important;
+    color: #f8fafc !important;
+    font-weight: 700 !important;
+    font-size: 0.9rem !important;
+    padding: 8px 10px !important;
+  }
+  html body .currency-select-arrow {
+    display: none !important;
+  }
+  html body .currency-select-wrap:hover #v90-cur-pill-label {
+    border-color: #7dd3fc !important;
+    background: rgba(14, 36, 66, 0.96) !important;
+  }
+  @media (max-width: 640px) {
+    html body #v90-cur-pill-label {
+      height: 34px !important;
+      min-width: 54px !important;
+      padding: 0 9px !important;
+      font-size: 0.74rem !important;
+    }
+  }
+</style>
+<script id="millionaire-v90-compact-currency-js">
+(function () {
+  function syncCompactCurrencyPill() {
+    var sel = document.getElementById('millionaire-currency-select');
+    if (!sel || !sel.parentNode) return;
+    var wrap = sel.parentNode;
+    var pill = document.getElementById('v90-cur-pill-label');
+    if (!pill) {
+      pill = document.createElement('span');
+      pill.id = 'v90-cur-pill-label';
+      pill.setAttribute('aria-hidden', 'true');
+      wrap.insertBefore(pill, sel);
+    }
+    var code = String(sel.value || 'EGP').trim().toUpperCase();
+    var isEn = (document.documentElement.lang === 'en');
+    // Match clear full explanation inside dropdown options
+    for (var i = 0; i < sel.options.length; i++) {
+      var opt = sel.options[i];
+      if (!opt.value) continue;
+      if (opt.textContent.indexOf('(' + opt.value + ')') === -1) {
+        opt.textContent = opt.textContent.trim() + ' (' + opt.value + ')';
+      }
+    }
+    // Keep tooltip clear on hover/accessibility
+    var titleText = isEn
+      ? ('Display currency: ' + code + ' — Click to choose your country currency')
+      : ('العملة الحالية: ' + code + ' — اضغط لاختيار عملة بلدك');
+    wrap.setAttribute('title', titleText);
+    sel.setAttribute('aria-label', titleText);
+    pill.innerHTML = '<span>' + code + '</span><span class="v90-arrow">▾</span>';
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'millionaire-currency-select') {
+      setTimeout(syncCompactCurrencyPill, 40);
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      syncCompactCurrencyPill();
+      setTimeout(syncCompactCurrencyPill, 350);
+    });
+  } else {
+    syncCompactCurrencyPill();
+    setTimeout(syncCompactCurrencyPill, 350);
+  }
+
+  var mo = new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      if (muts[i].attributeName === 'lang') {
+        setTimeout(syncCompactCurrencyPill, 80);
+        break;
+      }
+    }
+  });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
+</script>
+
+
+
+<script id="millionaire-v91-guaranteed-multicolor-js">
+(function () {
+  var COLORS = ['#ff4d6d', '#ffd166', '#06d6a0', '#38bdf8', '#c084fc', '#fb923c'];
+  var idx = 0;
+  var timerId = null;
+
+  function stepColor() {
+    var lbl = document.getElementById('top-share-page-label');
+    if (!lbl) return;
+    if (!lbl.classList.contains('is-secret-pending')) {
+      stopCycle(lbl);
+      return;
+    }
+    var c = COLORS[idx % COLORS.length];
+    idx++;
+    lbl.style.setProperty('color', c, 'important');
+    lbl.style.setProperty('-webkit-text-fill-color', c, 'important');
+    lbl.style.setProperty('background', 'none', 'important');
+    lbl.style.setProperty('transition', 'color 0.35s ease', 'important');
+  }
+
+  function startCycle() {
+    if (timerId !== null) return;
+    stepColor();
+    timerId = setInterval(stepColor, 500);
+  }
+
+  function stopCycle(lbl) {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    if (lbl) {
+      lbl.style.setProperty('color', '#ffffff', 'important');
+      lbl.style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
+    }
+  }
+
+  function watchLabel() {
+    var lbl = document.getElementById('top-share-page-label');
+    if (!lbl) return;
+    if (lbl.classList.contains('is-secret-pending')) startCycle();
+    else stopCycle(lbl);
+
+    var mo = new MutationObserver(function () {
+      if (lbl.classList.contains('is-secret-pending')) startCycle();
+      else stopCycle(lbl);
+    });
+    mo.observe(lbl, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watchLabel);
+  } else {
+    watchLabel();
+  }
 })();
 </script>
 
