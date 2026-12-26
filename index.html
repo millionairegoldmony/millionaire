@@ -9290,7 +9290,7 @@ window.generateRandomMillionaireId = function (existingSet) {
     let formatted;
     if (val >= 1000000 && opts && opts.compact) {
       const m = val / 1000000;
-      formatted = (Number.isInteger(m) ? m.toString() : m.toFixed(1).replace(/\.0$/, '')) + (_isEn() ? 'M' : ' مليون');
+      formatted = (Number.isInteger(m) ? m.toString() : m.toFixed(1).replace(/\.0$/, '')) + (_isEn() ? (cur.code === 'USD' ? 'M $' : 'M') : ' مليون');
     } else if (val >= 100) {
       formatted = Math.round(val).toLocaleString('en-US');
     } else if (val >= 10) {
@@ -17314,13 +17314,115 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   wrapInstantDecision('adminApproveCloudReq', true);
   wrapInstantDecision('adminRejectCloudReq', false);
 
-  // Instant player-side subscription delivery check when Realtime fires
+  // Instant player-side subscription delivery + coin crediting (v96 fix)
   var _lastActiveSubIds = {};
+  var _playerCheckInFlight = false;
+
+  function _v96TodayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function _v96ReadJson(k, fb) {
+    try {
+      var raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : fb;
+    } catch (e) {
+      return fb;
+    }
+  }
+
+  function _v96DeliverCloudSubscription(u, s) {
+    var subId = String(s.id || '').trim();
+    if (!subId) return false;
+    var uid = String(u.id);
+    var deliveredKey = 'millionaire_cloud_sub_ids_v1_' + uid;
+    var delivered = _v96ReadJson(deliveredKey, {}) || {};
+    if (delivered[subId]) return false;
+
+    var kind = (String(s.kind || '').toLowerCase() === 'gold') ? 'gold' : 'blue';
+    var subsKey = kind === 'gold' ? 'millionaire_gold_subs_v1' : 'millionaire_blue_subs_v1';
+    var list = _v96ReadJson(subsKey, []);
+    if (!Array.isArray(list)) list = [];
+
+    var alreadyInList = list.some(function (it) {
+      return it && (String(it.cloudSubId || '') === subId || String(it.id || '') === ('cloud_' + subId));
+    });
+
+    var now = Date.now();
+    var startedMs = s.started_at ? Date.parse(s.started_at) : now;
+    if (!isFinite(startedMs)) startedMs = now;
+    var totalDays = Math.max(1, Math.floor(Number(s.days_total) || 30));
+    var expiresMs = s.expires_at ? Date.parse(s.expires_at) : (startedMs + totalDays * 86400000);
+    if (!isFinite(expiresMs)) expiresMs = startedMs + totalDays * 86400000;
+    var today = _v96TodayKey();
+
+    if (!alreadyInList) {
+      list.push({
+        id: 'cloud_' + subId,
+        cloudSubId: subId,
+        ownerId: uid,
+        purchasedAt: startedMs,
+        daysTotal: totalDays,
+        expiresAt: expiresMs,
+        lastGrantedDay: today,
+        lockedCurrencyCode: String(s.locked_currency || 'EGP'),
+        lockedPriceAmount: Number(s.locked_price_amount) || 0,
+        lockedPriceDisplay: String(s.locked_price_display || '')
+      });
+      try { localStorage.setItem(subsKey, JSON.stringify(list)); } catch (e) {}
+    }
+
+    // Credit Day 1 coin immediately for this newly approved subscription
+    if (kind === 'gold') {
+      var curGold = 0;
+      if (typeof window.getGoldCoinsBalance === 'function') {
+        curGold = Math.max(0, Math.floor(Number(window.getGoldCoinsBalance()) || 0));
+      } else {
+        curGold = Math.max(0, Math.floor(Number(localStorage.getItem('millionaire_gold_coins_v1')) || 0));
+      }
+      var nextGold = curGold + 1;
+      if (typeof window.setGoldCoinsBalance === 'function') {
+        window.setGoldCoinsBalance(nextGold);
+      } else {
+        try { localStorage.setItem('millionaire_gold_coins_v1', String(nextGold)); } catch (e) {}
+      }
+    } else {
+      var uc = _v96ReadJson('millionaire_user_coins_v15', null);
+      if (!uc || typeof uc !== 'object') {
+        uc = { totalCoins: 0, dailyCoins: 0, lastDate: today };
+      }
+      var nextBlue = Math.max(0, Math.floor(Number(uc.totalCoins) || 0)) + 1;
+      uc.totalCoins = nextBlue;
+      try { localStorage.setItem('millionaire_user_coins_v15', JSON.stringify(uc)); } catch (e) {}
+      if (typeof userCoinsState === 'object' && userCoinsState) {
+        userCoinsState.totalCoins = nextBlue;
+        if (typeof saveUserCoinsState === 'function') saveUserCoinsState();
+      }
+    }
+
+    delivered[subId] = now;
+    try { localStorage.setItem(deliveredKey, JSON.stringify(delivered)); } catch (e) {}
+
+    // Immediately refresh every balance & package widget on screen
+    if (typeof window.syncDualChestBalancesUI === 'function') window.syncDualChestBalancesUI();
+    if (typeof window.syncMdgCoinsUI === 'function') window.syncMdgCoinsUI();
+    if (typeof updateCoinsUI === 'function') updateCoinsUI();
+    if (typeof updateAuthUI === 'function') updateAuthUI();
+    if (typeof window.renderDailyBoxPackages === 'function') window.renderDailyBoxPackages();
+    if (typeof window.renderLuckBoxPackages === 'function') window.renderLuckBoxPackages();
+    if (typeof window.broadcastMillionaireSync === 'function') {
+      try { window.broadcastMillionaireSync({ type: 'coin-update', kind: kind }); } catch (e) {}
+    }
+    return true;
+  }
+
   window.checkPlayerInstantApproval = async function () {
-    var u = null;
-    try { u = JSON.parse(localStorage.getItem('millionaire_user_v15') || 'null'); } catch (e) {}
+    if (_playerCheckInFlight) return;
+    var u = _v96ReadJson('millionaire_user_v15', null);
     if (!u || !u.id) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    _playerCheckInFlight = true;
     try {
       var r = await fetch(SB_URL + '/rest/v1/rpc/get_my_charge_status', {
         method: 'POST',
@@ -17330,27 +17432,29 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
       if (!r.ok) return;
       var data = await r.json();
       if (!data || !data.ok || !Array.isArray(data.subscriptions)) return;
-      var hadPrev = Object.keys(_lastActiveSubIds).length > 0;
+      var newlyGrantedCount = 0;
       data.subscriptions.forEach(function (s) {
         if (s && s.id && s.computed_status === 'active') {
-          if (hadPrev && !_lastActiveSubIds[s.id]) {
-            if (typeof showTopAlert === 'function') {
-              showTopAlert(
-                isEn()
-                  ? 'Your 30-day package has been approved & activated now!'
-                  : 'تمت الموافقة على طلب الشحن وتفعيل باقتك لمدة 30 يوماً الآن!',
-                'success',
-                5000
-              );
-            }
-          }
+          var granted = _v96DeliverCloudSubscription(u, s);
+          if (granted) newlyGrantedCount += 1;
           _lastActiveSubIds[s.id] = true;
         }
       });
-      if (!hadPrev && data.subscriptions.length === 0) {
-        _lastActiveSubIds['__init__'] = true;
+      if (newlyGrantedCount > 0 && typeof showTopAlert === 'function') {
+        showTopAlert(
+          isEn()
+            ? ('Approved! Package activated & +' + newlyGrantedCount + ' coin added to your balance.')
+            : ('تمت الموافقة وتفعيل باقتك وإضافة +' + newlyGrantedCount + ' عملة إلى رصيدك الآن!'),
+          'success',
+          5500
+        );
       }
-    } catch (e) {}
+      if (typeof window.syncDailyPackageSubscriptions === 'function') {
+        window.syncDailyPackageSubscriptions();
+      }
+    } catch (e) {} finally {
+      _playerCheckInFlight = false;
+    }
   };
 
   if (document.readyState === 'loading') {
@@ -17363,6 +17467,143 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
       window.checkPlayerInstantApproval();
     }
   }, 4000);
+})();
+</script>
+
+
+
+<style id="millionaire-v95-white-card-text-css">
+  /* Force pure crisp WHITE (#ffffff) strictly for numbers & currency on ALL stage cards */
+  html body #dual-chests-arena .mfortune-slot .mfortune-prize-amount,
+  html body #dual-chests-arena .mfortune-slot .mfortune-prize-amount .mstack-num,
+  html body #dual-chests-arena .mfortune-slot .mfortune-prize-amount .mstack-cur,
+  html body #dual-chests-arena .mfortune-slot.is-prize-slot .mfortune-prize-amount,
+  html body #dual-chests-arena .mfortune-slot.is-retry-slot .mfortune-prize-amount,
+  html body #dual-chests-arena .mfortune-slot.theme-gold .mfortune-prize-amount,
+  html body #dual-chests-arena .mfortune-slot.theme-silver .mfortune-prize-amount,
+  html body #dual-chests-arena .mfortune-slot.theme-bronze .mfortune-prize-amount,
+  html body #dual-chests-arena .mfortune-slot.theme-diamond .mfortune-prize-amount {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+</style>
+<script id="millionaire-v95-geo-and-usd-symbol-js">
+(function () {
+  var ARAB_COUNTRIES = {
+    EG: 'EGP', SA: 'SAR', AE: 'AED', KW: 'KWD', QA: 'QAR', BH: 'BHD',
+    OM: 'OMR', JO: 'JOD', LB: 'LBP', IQ: 'IQD', SY: 'SYP', PS: 'USD',
+    YE: 'YER', LY: 'LYD', TN: 'TND', DZ: 'DZD', MA: 'MAD', MR: 'MRU',
+    SD: 'SDG', SO: 'SOS', DJ: 'DJF', KM: 'KMF'
+  };
+
+  function addDollarNextToM(root) {
+    if (!root) return;
+    var cur = 'EGP';
+    try {
+      cur = (typeof window.getSelectedCurrencyCode === 'function'
+        ? window.getSelectedCurrencyCode()
+        : (localStorage.getItem('millionaire_currency_v1') || 'EGP')).toUpperCase();
+    } catch (e) {}
+    if (cur !== 'USD') return;
+    var els = root.querySelectorAll('.mfortune-prize-amount, .mprize-item-val, .mpkg-buy-price, .mpkg-buy-perk');
+    els.forEach(function (el) {
+      if (el.closest && el.closest('#millionaire-bottom-congrats-wrap')) return;
+      var txt = el.innerHTML;
+      var updated = txt.replace(/(^|[^$0-9A-Za-z])(\d+(?:\.\d+)?)\s*M(\s*(?:USD|\$)?)/g, function (match, pre, num, tail) {
+        if (tail && tail.indexOf('$') !== -1) return match;
+        return pre + '$' + num + 'M' + (tail || '');
+      });
+      if (updated !== txt) el.innerHTML = updated;
+    });
+  }
+
+  function applyDetectedCountry(cc) {
+    var code = String(cc || '').trim().toUpperCase();
+    if (!code) return;
+    var isArab = Boolean(ARAB_COUNTRIES[code]);
+    var targetLang = isArab ? 'ar' : 'en';
+    var targetCur = isArab
+      ? ((typeof window.getCurrencyForCountry === 'function' ? window.getCurrencyForCountry(code) : ARAB_COUNTRIES[code]) || 'EGP')
+      : 'USD';
+
+    var manualCur = false;
+    var manualLang = false;
+    try {
+      manualCur = Boolean(localStorage.getItem('millionaire_currency_manual_v1'));
+      manualLang = Boolean(localStorage.getItem('millionaire_lang_manual_v1'));
+    } catch (e) {}
+
+    if (!manualLang && typeof window.setMillionaireLang === 'function') {
+      try { window.setMillionaireLang(targetLang, { auto: true }); } catch (e) {}
+    } else if (!manualLang) {
+      document.documentElement.lang = targetLang;
+      document.documentElement.dir = isArab ? 'rtl' : 'ltr';
+    }
+
+    if (!manualCur) {
+      try { localStorage.setItem('millionaire_currency_v1', targetCur); } catch (e) {}
+      if (typeof window.applyCurrencyAcrossUI === 'function') {
+        try { window.applyCurrencyAcrossUI(); } catch (e) {}
+      }
+      var sel = document.getElementById('millionaire-currency-select');
+      if (sel && sel.value !== targetCur) {
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === targetCur) {
+            sel.value = targetCur;
+            break;
+          }
+        }
+      }
+    }
+    addDollarNextToM(document);
+  }
+
+  function detectCountryOnFirstVisit() {
+    var urlCur = '';
+    try { urlCur = new URLSearchParams(window.location.search).get('cur') || ''; } catch (e) {}
+    if (urlCur) return;
+
+    var cached = '';
+    try { cached = sessionStorage.getItem('millionaire_geo_cc_v1') || ''; } catch (e) {}
+    if (cached) { applyDetectedCountry(cached); return; }
+
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+
+    fetch('https://ipapi.co/json/', ctrl ? { signal: ctrl.signal } : {})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (timer) clearTimeout(timer);
+        if (j && j.country_code) {
+          try { sessionStorage.setItem('millionaire_geo_cc_v1', String(j.country_code)); } catch (e) {}
+          applyDetectedCountry(j.country_code);
+        }
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        var navLang = String((navigator.language || '')).toLowerCase();
+        applyDetectedCountry(navLang.indexOf('ar') === 0 ? 'EG' : 'US');
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      detectCountryOnFirstVisit();
+      addDollarNextToM(document);
+    });
+  } else {
+    detectCountryOnFirstVisit();
+    addDollarNextToM(document);
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'millionaire-currency-select') {
+      setTimeout(function () { addDollarNextToM(document); }, 80);
+    }
+  });
+  setInterval(function () {
+    if (!document.hidden) addDollarNextToM(document);
+  }, 2500);
 })();
 </script>
 
