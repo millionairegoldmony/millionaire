@@ -16651,12 +16651,17 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
 
   // Instant Realtime (< 1s) listener via Supabase Realtime Postgres Changes on live_pulse
   function onPulseEvent(eventKey) {
+    if (eventKey === 'settings' && typeof window.loadCloudSiteConfig === 'function') {
+      window.loadCloudSiteConfig();
+    }
     if (typeof window.checkSecretPendingIndicator === 'function') {
       window.checkSecretPendingIndicator();
     }
     var adm = document.getElementById('admin-panel-modal');
     if (adm && !adm.classList.contains('hidden')) {
-      if (eventKey === 'players') {
+      if (eventKey === 'settings') {
+        if (typeof window.loadCloudSiteConfig === 'function') window.loadCloudSiteConfig();
+      } else if (eventKey === 'players') {
         if (typeof window.refreshAdminServerPlayers === 'function') window.refreshAdminServerPlayers();
       } else {
         if (typeof window.refreshAdminCloudRequestsAndSubs === 'function') window.refreshAdminCloudRequestsAndSubs();
@@ -17026,6 +17031,186 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   } else {
     watchLabel();
   }
+})();
+</script>
+
+
+
+<script id="millionaire-v92-cloud-settings-sync-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+  var ADM_TOK_KEY = 'millionaire_adm_srv_tok_v1';
+
+  function isEn() { return document.documentElement.lang === 'en'; }
+
+  function readInputVal(id) {
+    var el = document.getElementById(id);
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function applyConfigToUi(cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    if (typeof appConfig === 'object' && appConfig) {
+      ['vodafoneNumber', 'siteUrl', 'promoText', 'coinValueEgp', 'durationMinutes'].forEach(function (k) {
+        if (cfg[k] !== undefined && cfg[k] !== '') appConfig[k] = cfg[k];
+      });
+      if (Array.isArray(cfg.platforms) && cfg.platforms.length > 0) {
+        appConfig.platforms = cfg.platforms;
+      }
+      appConfig.adminPassword = '';
+    }
+    if (cfg.chestMeta && typeof cfg.chestMeta === 'object') {
+      try { localStorage.setItem('millionaire_chest_meta_v1', JSON.stringify(cfg.chestMeta)); } catch (e) {}
+    }
+    if (cfg.dynamicPrizes && typeof cfg.dynamicPrizes === 'object') {
+      try { localStorage.setItem('millionaire_dynamic_prizes_v1', JSON.stringify(cfg.dynamicPrizes)); } catch (e) {}
+    }
+    // Refresh visible sections live
+    try { if (typeof window.renderDailyBoxPackages === 'function') window.renderDailyBoxPackages(); } catch (e) {}
+    try { if (typeof window.renderLuckBoxPackages === 'function') window.renderLuckBoxPackages(); } catch (e) {}
+    try { if (typeof window.applyCurrencyAcrossUI === 'function') window.applyCurrencyAcrossUI(); } catch (e) {}
+    try { if (typeof window.refreshFortuneStages === 'function') window.refreshFortuneStages(); } catch (e) {}
+  }
+
+  window.loadCloudSiteConfig = function () {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(null);
+    return fetch(SB_URL + '/rest/v1/rpc/get_public_site_config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY },
+      body: '{}'
+    }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (cfg) {
+      if (cfg && typeof cfg === 'object' && Object.keys(cfg).length > 0) {
+        applyConfigToUi(cfg);
+      }
+      return cfg;
+    }).catch(function () { return null; });
+  };
+
+  window.saveCloudSiteConfig = async function () {
+    var tok = '';
+    try { tok = sessionStorage.getItem(ADM_TOK_KEY) || ''; } catch (e) {}
+    if (!tok) return { ok: false, error: 'NO_ADMIN_TOKEN' };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, error: 'OFFLINE' };
+
+    var cfg = {
+      vodafoneNumber: readInputVal('adm-vodafone') || (appConfig && appConfig.vodafoneNumber) || '01091059302',
+      siteUrl: readInputVal('adm-site-url') || (appConfig && appConfig.siteUrl) || '',
+      promoText: readInputVal('adm-promo-text') || (appConfig && appConfig.promoText) || '',
+      platforms: (appConfig && Array.isArray(appConfig.platforms)) ? appConfig.platforms : [],
+      coinValueEgp: (appConfig && Number(appConfig.coinValueEgp) > 0) ? Number(appConfig.coinValueEgp) : 1,
+      durationMinutes: 1440,
+      chestMeta: {
+        blueDesc: readInputVal('adm-blue-chest-desc'),
+        goldDesc: readInputVal('adm-gold-chest-desc'),
+        bluePkgName: readInputVal('adm-blue-pkg-name'),
+        bluePkgPrice: readInputVal('adm-blue-pkg-price'),
+        bluePkgBtn: readInputVal('adm-blue-pkg-btn'),
+        bluePkgPerk: readInputVal('adm-blue-pkg-perk'),
+        goldPkgName: readInputVal('adm-gold-pkg-name'),
+        goldPkgPrice: readInputVal('adm-gold-pkg-price'),
+        goldPkgBtn: readInputVal('adm-gold-pkg-btn'),
+        goldPkgPerk: readInputVal('adm-gold-pkg-perk')
+      }
+    };
+    try {
+      var dyn = JSON.parse(localStorage.getItem('millionaire_dynamic_prizes_v1') || 'null');
+      if (dyn && typeof dyn === 'object') cfg.dynamicPrizes = dyn;
+    } catch (e) {}
+
+    try {
+      var resp = await fetch(SB_URL + '/rest/v1/rpc/admin_save_site_config_by_token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY },
+        body: JSON.stringify({ p_token: tok, p_config: cfg })
+      });
+      var data = resp.ok ? await resp.json() : null;
+      if (data && data.ok) {
+        if (typeof showTopAlert === 'function') {
+          showTopAlert(isEn() ? 'All settings saved to the cloud & synced live!' : 'تم حفظ وتطبيق جميع الإعدادات على السحابة بنجاح!', 'success', 3500);
+        }
+        return data;
+      }
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'Could not save settings to cloud. Run SQL patch & check internet.' : 'تعذّر حفظ الإعدادات على السحابة. تأكد من تشغيل ملف SQL واتصال الإنترنت.', 'error', 4000);
+      }
+      return { ok: false, error: 'HTTP_' + resp.status };
+    } catch (e) {
+      if (typeof showTopAlert === 'function') {
+        showTopAlert(isEn() ? 'Network error while saving settings.' : 'خطأ في اتصال الإنترنت أثناء الحفظ.', 'error', 3500);
+      }
+      return { ok: false, error: 'NETWORK' };
+    }
+  };
+
+  // Wrap existing saveAdminSettings() so clicking "حفظ وتطبيق الكل" ALWAYS saves to Supabase too
+  var origSave = window.saveAdminSettings;
+  if (typeof origSave === 'function') {
+    window.saveAdminSettings = function () {
+      var ret = origSave.apply(this, arguments);
+      setTimeout(function () {
+        window.saveCloudSiteConfig();
+      }, 80);
+      return ret;
+    };
+  }
+
+  // Load cloud settings automatically on every page load & reconnect
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      window.loadCloudSiteConfig();
+    });
+  } else {
+    window.loadCloudSiteConfig();
+  }
+  window.addEventListener('online', function () {
+    window.loadCloudSiteConfig();
+  });
+})();
+</script>
+
+
+
+<script id="millionaire-v93-auto-cleanup-receipt-js">
+(function () {
+  var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
+  var SB_KEY = 'sb_publishable_oJhja0Eai0U7ChxwxPv2ew_fYmG8rmQ';
+
+  function deleteStorageReceiptIfPresent(url) {
+    if (!url || typeof url !== 'string') return;
+    var marker = '/storage/v1/object/public/receipts/';
+    var idx = url.indexOf(marker);
+    if (idx === -1) return;
+    var objectPath = url.slice(idx + marker.length);
+    if (!objectPath) return;
+    fetch(SB_URL + '/storage/v1/object/receipts/' + objectPath, {
+      method: 'DELETE',
+      headers: { 'apikey': SB_KEY }
+    }).catch(function () {});
+  }
+
+  // Wrap approve & reject to delete the screenshot file from Storage immediately too
+  function wrapDecision(fnName) {
+    var orig = window[fnName];
+    if (typeof orig !== 'function') return;
+    window[fnName] = async function (reqId) {
+      var cardImg = null;
+      try {
+        var btn = document.querySelector('[data-v83-approve="' + reqId + '"], [data-v83-reject="' + reqId + '"]');
+        var card = btn ? btn.closest('div[style*="border-radius:12px"]') : null;
+        var img = card ? card.querySelector('img') : null;
+        if (img && img.src) cardImg = img.src;
+      } catch (e) {}
+      var res = await orig.apply(this, arguments);
+      if (cardImg) deleteStorageReceiptIfPresent(cardImg);
+      return res;
+    };
+  }
+  wrapDecision('adminApproveCloudReq');
+  wrapDecision('adminRejectCloudReq');
 })();
 </script>
 
