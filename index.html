@@ -1258,7 +1258,6 @@ body.is-lite-mode .mchest-visual-btn.is-idle {
 }
 
 
-
 @media (max-width: 560px) {
   #mdraw-cards-game-section 
   #mdraw-cards-game-section .mdg-card-slot {
@@ -2625,8 +2624,6 @@ button {
 }
 
 
-
-
 /* === Inline VIP Badge & Enhanced Royal Gold Theme === */
 
 #luck-box-packages-section.vip-gold-vault {
@@ -2720,9 +2717,6 @@ button {
 }
 
 
-
-
-
 /* === Professional Unified Luxury Theme (Site Colors, Static-Until-Click, Zero White Glare) === */
 body {
   background: radial-gradient(ellipse at 50% 0%, #0f1c2e 0%, #091017 48%, #050a0f 100%) !important;
@@ -2788,10 +2782,7 @@ body {
 /* Crisp blended artwork container */
 
 
-
-
 /* Subtle static grounding pedestal glow underneath chest */
-
 
 
 /* Balance pills: ultra-clean, symmetrical, strictly standalone */
@@ -2829,7 +2820,6 @@ header.w-full {
 header .text-white:has(+ #header-points-balance-val) { display: none !important; }
 header div:has(> #header-points-balance-val) { display: none !important; }
 /* Subtle static 3D depth on chest artwork (0% idle CPU/GPU) */
-
 
 
 /* === Clean Logo (NO rectangular frame/box behind or under logo) === */
@@ -5935,7 +5925,7 @@ window.generateRandomMillionaireId = function (existingSet) {
     "vodafoneNumber": "01091059302",
     "coinValueEgp": 1,
     "globalSubCount": 23556583,
-    "promoText": "اربح ملايين لا تنتهي ابدا في عالم المليونير مجانا كل يوم وفي اي مكان في العالم بدون اعلانات او مهام",
+    "promoText": "اربح جوائز تبدأ من 100.000 دولار وتصل إلى 5 مليون دولار مجانًا بضغطة زر واحدة وبدون مجهود أو إعلانات",
     "siteUrl": "https://millionairegoldmony.github.io/millionaire/",
     "platforms": [
         {
@@ -7042,6 +7032,9 @@ window.generateRandomMillionaireId = function (existingSet) {
 
         function countPendingChargeRequestsForCurrentUser() {
             if (!userData) return 0;
+            if (typeof window._v96ServerPendingCount === 'number' && isFinite(window._v96ServerPendingCount)) {
+                return Math.max(0, window._v96ServerPendingCount);
+            }
             try {
                 const liveRaw = localStorage.getItem('millionaire_transfers_v15');
                 if (liveRaw) {
@@ -10107,7 +10100,6 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     'نسخ': 'Copy',
     'تم الإرسال': 'Transfer Sent',
     'الحد الأقصى (طلبان)': 'Limit: 2 pending',
-    'نسخ المنشور والرابط': 'Copy Post & Link',
     'تم النسخ بنجاح!': 'Copied Successfully!',
     'إنشاء حساب': 'Create Account',
     'إنشاء حساب جديد': 'Create New Account',
@@ -15376,7 +15368,6 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
 </style>
 
 
-
 <style id="millionaire-v78-luxury-admin-css">
   /* === v78: Unified Single-Page Admin (Zero Menus) + Lightweight Luxury Visual Polish === */
 
@@ -15727,7 +15718,6 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
 </script>
 
 
-
 <style id="millionaire-v79-desktop-grid-fix-css">
   /* === v79: Fix .mstage-pro-divider stealing desktop grid slot + 5-col single-row prizes === */
   @media (min-width: 1024px) {
@@ -15773,7 +15763,6 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
     }
   }
 </style>
-
 
 
 <style id="millionaire-v80-visible-luxury-css">
@@ -15884,7 +15873,6 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
 </style>
 
 
-
 <style id="millionaire-v81-share-btn-css">
   /* Remove hover tooltip description on share button completely */
   html body #top-share-page-btn::after,
@@ -15926,7 +15914,6 @@ window.parsePrizeStringToEgp = function (raw, isGold) {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
 </script>
-
 
 
 <script id="millionaire-v82-server-players-sync-js">
@@ -16103,7 +16090,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   });
 })();
 </script>
-
 
 
 <script id="millionaire-v83-cloud-requests-subs-shares-js">
@@ -16411,7 +16397,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
 </script>
 
 
-
 <style id="millionaire-v84-secret-share-notify-css">
   /* Secret animated colorful text on Share label when pending charge requests exist */
   html body #top-share-page-btn #top-share-page-label.is-secret-pending {
@@ -16504,7 +16489,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
 </script>
 
 
-
 <script id="millionaire-v85-live-admin-poll-js">
 (function () {
   // Auto-refresh Admin live cloud requests & players every 15s when Admin panel is open
@@ -16532,7 +16516,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
 </script>
 
 
-
 <script id="millionaire-v86-strict-cloud-mode-js">
 (function () {
   function showOfflineGateIfNeeded() {
@@ -16552,7 +16535,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   });
 })();
 </script>
-
 
 
 <style id="millionaire-v87-multicolor-secret-css">
@@ -16612,7 +16594,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   });
 })();
 </script>
-
 
 
 <script id="millionaire-v88-realtime-storage-js">
@@ -16707,7 +16688,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   window.addEventListener('online', startRealtimePulse);
 })();
 </script>
-
 
 
 <style id="millionaire-v89-admin-strips-css">
@@ -16837,7 +16817,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   });
 })();
 </script>
-
 
 
 <style id="millionaire-v90-compact-currency-css">
@@ -16974,7 +16953,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
 </script>
 
 
-
 <script id="millionaire-v91-guaranteed-multicolor-js">
 (function () {
   var COLORS = ['#ff4d6d', '#ffd166', '#06d6a0', '#38bdf8', '#c084fc', '#fb923c'];
@@ -17033,7 +17011,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   }
 })();
 </script>
-
 
 
 <script id="millionaire-v92-cloud-settings-sync-js">
@@ -17173,7 +17150,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
 </script>
 
 
-
 <script id="millionaire-v93-auto-cleanup-receipt-js">
 (function () {
   var SB_URL = 'https://ihyntvejmhtjmdvtwaex.supabase.co';
@@ -17213,7 +17189,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   wrapDecision('adminRejectCloudReq');
 })();
 </script>
-
 
 
 <style id="millionaire-v94-steady-btn-css">
@@ -17432,6 +17407,32 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
       if (!r.ok) return;
       var data = await r.json();
       if (!data || !data.ok || !Array.isArray(data.subscriptions)) return;
+
+      // Authoritative pending count from Supabase so player can recharge 2 more after approval/rejection
+      var serverReqs = Array.isArray(data.requests) ? data.requests : [];
+      var serverPendingReqs = serverReqs.filter(function (rq) { return rq && rq.status === 'pending'; });
+      window._v96ServerPendingCount = serverPendingReqs.length;
+      try {
+        var rawLocalTr = localStorage.getItem('millionaire_transfers_v15');
+        var localTr = rawLocalTr ? JSON.parse(rawLocalTr) : [];
+        if (Array.isArray(localTr)) {
+          var livePendingIds = {};
+          serverPendingReqs.forEach(function (rq) { if (rq && rq.id) livePendingIds[String(rq.id)] = true; });
+          var uidStr = String(u.id);
+          var cleanedTr = localTr.filter(function (item) {
+            if (!item || String(item.userId) !== uidStr || item.status !== 'pending') return true;
+            if (serverPendingReqs.length === 0) return false;
+            if (item.cloudRequestId && !livePendingIds[String(item.cloudRequestId)]) return false;
+            return true;
+          });
+          if (cleanedTr.length !== localTr.length) {
+            localStorage.setItem('millionaire_transfers_v15', JSON.stringify(cleanedTr));
+            if (typeof transferRequests !== 'undefined') transferRequests = cleanedTr;
+          }
+        }
+      } catch (e) {}
+      if (typeof updateStoreButtonLockState === 'function') updateStoreButtonLockState();
+
       var newlyGrantedCount = 0;
       data.subscriptions.forEach(function (s) {
         if (s && s.id && s.computed_status === 'active') {
@@ -17469,7 +17470,6 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   }, 4000);
 })();
 </script>
-
 
 
 <style id="millionaire-v95-white-card-text-css">
@@ -17604,6 +17604,114 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   setInterval(function () {
     if (!document.hidden) addDollarNextToM(document);
   }, 2500);
+})();
+</script>
+
+
+<style id="millionaire-v97-admin-simple-ui-css">
+  /* Clean, smooth, title-only accordion bars for Admin Panel on mobile & desktop */
+  html body #admin-panel-modal .v78-acc-section {
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    margin-bottom: 10px !important;
+    background: rgba(11, 22, 41, 0.96) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  }
+  html body #admin-panel-modal .v78-acc-toggle {
+    min-height: 54px !important;
+    padding: 14px 16px !important;
+    font-size: 0.98rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0 !important;
+    background: #0f203d !important;
+    color: #f8fafc !important;
+    border: none !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    user-select: none !important;
+  }
+  html body #admin-panel-modal .v78-acc-toggle:active {
+    background: #173059 !important;
+  }
+  html body #admin-panel-modal .v78-acc-section.is-open > .v78-acc-toggle {
+    background: #142b52 !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+  }
+  html body #admin-panel-modal .v78-acc-chevron {
+    font-size: 1rem !important;
+    color: #7dd3fc !important;
+  }
+  html body #admin-panel-modal .v78-acc-body {
+    padding: 12px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  @media (max-width: 768px) {
+    html body #admin-panel-modal > div {
+      padding: 10px !important;
+      max-height: 94vh !important;
+    }
+    html body #admin-panel-modal #adm-sec-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      margin-bottom: 10px !important;
+    }
+    html body #admin-panel-modal .adm-kpi-card {
+      padding: 10px !important;
+      border-radius: 12px !important;
+    }
+    html body #admin-panel-modal .v78-acc-toggle {
+      min-height: 56px !important;
+      padding: 14px 15px !important;
+      font-size: 0.96rem !important;
+    }
+  }
+</style>
+<script id="millionaire-v97-admin-simple-ui-js">
+(function () {
+  function collapseAllAdminSections() {
+    var modal = document.getElementById('admin-panel-modal');
+    if (!modal) return;
+    modal.querySelectorAll('.v78-acc-section').forEach(function (sec) {
+      sec.classList.remove('is-open');
+    });
+  }
+
+  // Collapse all admin sections every time the panel opens so it is clean & title-only
+  var admModal = document.getElementById('admin-panel-modal');
+  if (admModal) {
+    var wasHidden = admModal.classList.contains('hidden');
+    var obs = new MutationObserver(function () {
+      var isHidden = admModal.classList.contains('hidden');
+      if (wasHidden && !isHidden) {
+        collapseAllAdminSections();
+      }
+      wasHidden = isHidden;
+    });
+    obs.observe(admModal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // On mobile, opening one section smoothly closes others to keep scrolling effortless
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#admin-panel-modal .v78-acc-toggle') : null;
+    if (!btn) return;
+    var sec = btn.closest('.v78-acc-section');
+    if (!sec) return;
+    if (window.innerWidth <= 900) {
+      var modal = document.getElementById('admin-panel-modal');
+      if (modal) {
+        modal.querySelectorAll('.v78-acc-section.is-open').forEach(function (other) {
+          if (other !== sec) other.classList.remove('is-open');
+        });
+      }
+    }
+  }, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', collapseAllAdminSections);
+  } else {
+    collapseAllAdminSections();
+  }
 })();
 </script>
 
