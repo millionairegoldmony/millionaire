@@ -12,7 +12,7 @@
     <meta property="og:locale" content="ar_AR">
     <meta property="og:site_name" content="مليونير">
     <meta property="og:title" content="مليونير | السحب اليومي والجوائز المالية">
-    <meta property="og:description" content="شارك في سحب المليونير باستخدام عملات المليونير!">
+    <meta property="og:description" content="العب واكسب ملايين بلا حدود في عالم المليونير مجانًا، اتبع الرابط | Play and win unlimited millions in Millionaire World for free, follow the link">
     <meta property="og:url" content="https://millionairegoldmony.github.io/millionaire/">
     <meta property="og:image" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
     <meta property="og:image:url" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
@@ -23,7 +23,7 @@
     <meta property="og:image:alt" content="مليونير">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="مليونير | السحب اليومي والجوائز المالية">
-    <meta name="twitter:description" content="شارك في سحب المليونير باستخدام عملات المليونير!">
+    <meta name="twitter:description" content="العب واكسب ملايين بلا حدود في عالم المليونير مجانًا، اتبع الرابط | Play and win unlimited millions in Millionaire World for free, follow the link">
     <meta name="twitter:image" content="https://millionairegoldmony.github.io/millionaire/millionaire-share.png?v=7">
     <meta name="twitter:image:alt" content="مليونير">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -5925,7 +5925,7 @@ window.generateRandomMillionaireId = function (existingSet) {
     "vodafoneNumber": "01091059302",
     "coinValueEgp": 1,
     "globalSubCount": 23556583,
-    "promoText": "اربح جوائز تبدأ من 100.000 دولار وتصل إلى 5 مليون دولار مجانًا بضغطة زر واحدة وبدون مجهود أو إعلانات",
+    "promoText": "العب واكسب ملايين بلا حدود في عالم المليونير مجانًا، اتبع الرابط\nPlay and win unlimited millions in Millionaire World for free, follow the link",
     "siteUrl": "https://millionairegoldmony.github.io/millionaire/",
     "platforms": [
         {
@@ -17030,7 +17030,15 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
     if (!cfg || typeof cfg !== 'object') return;
     if (typeof appConfig === 'object' && appConfig) {
       ['vodafoneNumber', 'siteUrl', 'promoText', 'coinValueEgp', 'durationMinutes'].forEach(function (k) {
-        if (cfg[k] !== undefined && cfg[k] !== '') appConfig[k] = cfg[k];
+        if (cfg[k] !== undefined && cfg[k] !== '') {
+          if (k === 'promoText') {
+            var pv = String(cfg[k] || '');
+            if (pv.indexOf('اربح ملايين لا تنتهي') !== -1 || pv.indexOf('شارك في سحب المليونير') !== -1 || pv.indexOf('تبدأ من 100.000 دولار') !== -1) {
+              return;
+            }
+          }
+          appConfig[k] = cfg[k];
+        }
       });
       if (Array.isArray(cfg.platforms) && cfg.platforms.length > 0) {
         appConfig.platforms = cfg.platforms;
@@ -17712,6 +17720,52 @@ var all = Object.keys(byId).map(function (k) { return byId[k]; });
   } else {
     collapseAllAdminSections();
   }
+})();
+</script>
+
+
+<script id="millionaire-v97b-promo-upgrade-js">
+(function () {
+  var NEW_PROMO = 'العب واكسب ملايين بلا حدود في عالم المليونير مجانًا، اتبع الرابط\nPlay and win unlimited millions in Millionaire World for free, follow the link';
+  function isStalePromo(txt) {
+    var s = String(txt || '').trim();
+    return !s || s.indexOf('اربح ملايين لا تنتهي') !== -1 || s.indexOf('شارك في سحب المليونير') !== -1 || s.indexOf('تبدأ من 100.000 دولار') !== -1;
+  }
+  function forceUpgradePromo() {
+    try {
+      if (typeof appConfig === 'object' && appConfig && isStalePromo(appConfig.promoText)) {
+        appConfig.promoText = NEW_PROMO;
+      }
+      var cleanUrl = (typeof appConfig === 'object' && appConfig && appConfig.siteUrl)
+        ? String(appConfig.siteUrl).trim()
+        : 'https://millionairegoldmony.github.io/millionaire/';
+      var ta = document.getElementById('promo-post-text');
+      if (ta && isStalePromo(ta.value)) {
+        ta.value = NEW_PROMO + '\n' + cleanUrl;
+      }
+      var admTa = document.getElementById('adm-promo-text');
+      if (admTa && isStalePromo(admTa.value)) {
+        admTa.value = NEW_PROMO;
+      }
+      ['millionaire_config_v15', 'millionaire_app_config_v15', 'millionaire_config'].forEach(function (k) {
+        try {
+          var raw = localStorage.getItem(k);
+          if (!raw) return;
+          var obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object' && isStalePromo(obj.promoText)) {
+            obj.promoText = NEW_PROMO;
+            localStorage.setItem(k, JSON.stringify(obj));
+          }
+        } catch (e) {}
+      });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', forceUpgradePromo);
+  } else {
+    forceUpgradePromo();
+  }
+  setTimeout(forceUpgradePromo, 1200);
 })();
 </script>
 
